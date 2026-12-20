@@ -1,0 +1,51 @@
+name: bildirim
+
+on:
+  workflow_dispatch:
+    inputs:
+      baslik:
+        description: Bildirim basligi
+        required: false
+        default: 'Ağacımız ♥'
+      mesaj:
+        description: Bildirim metni
+        required: true
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bildirimi gonder
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          BASLIK: ${{ inputs.baslik }}
+          MESAJ: ${{ inputs.mesaj }}
+        run: |
+          cat > send.mjs <<'EOF'
+          import crypto from 'node:crypto';
+
+          const sa = JSON.parse(process.env.FCM_SERVICE_ACCOUNT || '{}');
+          if (!sa.private_key || !sa.client_email || !sa.project_id){ console.error('FCM_SERVICE_ACCOUNT gizli anahtari eksik ya da bozuk.'); process.exit(1); }
+          const title = process.env.BASLIK || 'Ağacımız ♥';
+          const body = process.env.MESAJ || '';
+          const TOKEN_URL = process.env.TOKEN_URL || sa.token_uri || 'https://oauth2.googleapis.com/token';
+          const FCM_URL = process.env.FCM_URL || `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
+
+          const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+          const now = Math.floor(Date.now() / 1000);
+          const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: TOKEN_URL, iat: now, exp: now + 3600 });
+          const sig = crypto.createSign('RSA-SHA256').update(unsigned).sign(sa.private_key).toString('base64url');
+
+          const tr = await fetch(TOKEN_URL, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: unsigned + '.' + sig }) });
+          if (!tr.ok){ console.error('Erisim anahtari alinamadi:', tr.status, await tr.text()); process.exit(1); }
+          const { access_token } = await tr.json();
+
+          const msg = { message: { topic: 'agac', notification: { title, body },
+            android: { priority: 'HIGH', notification: { icon: 'ic_stat_heart', color: '#FF8FC8' } } } };
+          const r = await fetch(FCM_URL, { method: 'POST', headers: { authorization: 'Bearer ' + access_token, 'content-type': 'application/json' }, body: JSON.stringify(msg) });
+          const txt = await r.text();
+          console.log('FCM yaniti:', r.status, txt);
+          if (!r.ok) process.exit(1);
+          EOF
+          node send.mjs
