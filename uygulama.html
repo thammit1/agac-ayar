@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<!--AGAC-APP-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>günler ♥</title>
+<meta name="description" content="birlikte olduğunuz her gün büyüyen bir ağaç">
+<meta property="og:title" content="ağacımız ♥">
+<meta property="og:description" content="birlikte olduğumuz her gün büyüyor. aç.">
+<meta name="theme-color" content="#000000">
+<style>
+@font-face{font-family:'Caveat';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/caveat-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Caveat';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Press Start 2P';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/press-start-2p-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Press Start 2P';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'VT323';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/vt323-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'VT323';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/vt323-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+  :root{
+    --teal:#3ff0d8; --teal2:#1fa69a; --teal3:#0b3d3a;
+    --pink:#ff8fc8; --ink:#020707; --text:#d8fff8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:'VT323',monospace;color:var(--text)}
+  #stage{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;container-type:size;overflow:hidden;background:#000;opacity:0;transition:opacity 1.2s ease}
+  #stage.on{opacity:1}
+  @media (max-aspect-ratio:9/16){#stage{width:100vw;height:100dvh;aspect-ratio:auto}}
+  canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;object-fit:cover}
+  .glow{pointer-events:none;mix-blend-mode:screen;image-rendering:auto}
+  #g1{filter:blur(.45vh);opacity:.8}
+  #g2{filter:blur(2.4vh) saturate(1.3);opacity:.75}
+  #stage::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,var(--vig,.65)) 100%)}
+  .gun .names{color:#e9fffb}
+  .gun .label{color:#e4fffa;text-shadow:0 0 1cqh rgba(0,20,26,.9),0 .2cqh 0 rgba(0,20,26,.7)}
+  .gun .clock{color:#c9fff5;text-shadow:0 0 1cqh rgba(0,20,26,.9),0 .2cqh 0 rgba(0,20,26,.7)}
+  .gun .next{color:#cdf5ee;text-shadow:0 0 1cqh rgba(0,20,26,.9)}
+  .gun .stg{text-shadow:0 0 1cqh rgba(0,20,26,.9),0 0 1.4cqh rgba(255,143,200,.45)}
+  #shade{position:absolute;inset:0;pointer-events:none;z-index:3;
+    background:linear-gradient(to bottom,rgba(0,22,28,var(--shade,0)) 0,rgba(0,22,28,calc(var(--shade,0)*.6)) 16%,transparent 32%,transparent 66%,rgba(0,22,28,calc(var(--shade,0)*.85)) 100%)}
+  #stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;opacity:.5;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+
+  .hud{position:absolute;left:0;right:0;text-align:center;z-index:4;pointer-events:none}
+  .top{top:5.5cqh}
+  .names{font-family:'Press Start 2P',monospace;font-size:1.35cqh;letter-spacing:.12em;color:#9fe9df;text-transform:lowercase}
+  .names .h{color:var(--pink);display:inline-block;margin:0 .6em;animation:beat 1.4s infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.35)}24%{transform:scale(1)}36%{transform:scale(1.2)}}
+  .days{font-family:'Press Start 2P',monospace;font-size:7.6cqh;line-height:1;margin-top:2.2cqh;color:#effffc;pointer-events:auto;cursor:pointer;
+    text-shadow:0 0 2.2cqh rgba(63,240,216,.55),0 .5cqh 0 var(--teal3)}
+  .label{font-size:2.5cqh;letter-spacing:.35em;text-transform:uppercase;color:#7fd9cc;margin-top:1.4cqh}
+  .clock{font-family:'Press Start 2P',monospace;font-size:1.25cqh;color:var(--teal2);margin-top:.9cqh;letter-spacing:.1em}
+
+  .bottom{bottom:4.5cqh}
+  .stg{font-size:2.9cqh;color:var(--pink);text-shadow:0 0 1.4cqh rgba(255,143,200,.45);letter-spacing:.06em}
+  .next{font-size:2.05cqh;color:#6fb9b0;margin-top:.4cqh;letter-spacing:.05em}
+  .btns{display:flex;gap:1.4cqh;justify-content:center;margin-top:2.2cqh;pointer-events:auto;flex-wrap:wrap;padding:0 4cqw}
+  button{font-family:'Press Start 2P',monospace;font-size:1.15cqh;letter-spacing:.06em;padding:1.35cqh 1.6cqh;cursor:pointer;
+    color:var(--teal);background:rgba(1,10,10,.78);border:none;
+    box-shadow:inset 0 0 0 .25cqh var(--teal2),0 0 1.4cqh rgba(63,240,216,.18);transition:transform .08s,background .15s,color .15s}
+  button:hover{background:var(--teal);color:#001110}
+  button:active{transform:translateY(.25cqh)}
+  button.pk{color:var(--pink);box-shadow:inset 0 0 0 .25cqh var(--pink),0 0 1.6cqh rgba(255,143,200,.25)}
+  button.pk:hover{background:var(--pink);color:#1a0010}
+  .hide{display:none!important}
+
+  .panel{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .35s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .card{width:84cqw;max-width:100%;background:#020b0b;padding:3.2cqh 6cqw;position:relative;animation:pop .4s cubic-bezier(.2,1.4,.4,1);
+    box-shadow:0 0 0 .3cqh var(--teal2),0 0 0 .6cqh #000,0 0 0 .9cqh var(--teal3),0 0 5cqh rgba(63,240,216,.18)}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .card h2{font-family:'Press Start 2P',monospace;font-size:1.9cqh;font-weight:400;margin:0 0 1cqh;color:#effffc;text-shadow:0 0 1.5cqh rgba(63,240,216,.5)}
+  .card p.sub{margin:0 0 2.4cqh;font-size:2.3cqh;color:#7fd9cc}
+  .card label{display:block;font-family:'Press Start 2P',monospace;font-size:1cqh;color:var(--teal2);margin:1.8cqh 0 .8cqh;letter-spacing:.1em}
+  .row{display:flex;gap:2cqw;align-items:center}
+  .row .amp{font-size:3cqh;color:var(--pink)}
+  input,textarea{width:100%;font-family:'VT323',monospace;font-size:2.6cqh;color:#effffc;background:#000;border:none;outline:none;padding:1cqh 1.4cqh;
+    box-shadow:inset 0 0 0 .25cqh var(--teal3);color-scheme:dark;border-radius:0;resize:none}
+  input:focus,textarea:focus{box-shadow:inset 0 0 0 .25cqh var(--teal)}
+  textarea{height:9cqh}
+  .card .go{width:100%;margin-top:2.8cqh;padding:1.8cqh;font-size:1.35cqh}
+  .x{position:absolute;top:1.2cqh;right:1.6cqh;background:none;box-shadow:none;color:#4f8f88;font-size:1.4cqh;padding:.6cqh}
+  .x:hover{background:none;color:var(--teal)}
+  .err{color:var(--pink);font-size:2.1cqh;min-height:2.4cqh;margin-top:1cqh}
+  .note{font-size:3cqh;line-height:1.25;color:#effffc;white-space:pre-wrap;word-wrap:break-word;margin:1cqh 0 .5cqh}
+  .from{font-size:2.2cqh;color:var(--pink);text-align:right;margin-top:1.6cqh}
+  #letter .card{max-height:90cqh;overflow-y:auto;scrollbar-width:none}
+  #letter .card::-webkit-scrollbar{display:none}
+  .polaroid{position:relative;width:64%;margin:2.6cqh auto 2.4cqh;padding:2.4cqw 2.4cqw 0;transform:rotate(-2.4deg);
+    background:linear-gradient(160deg,#f7f3e8,#ebe5d5);
+    box-shadow:0 .7cqh 1.8cqh rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.12),inset 0 0 2cqh rgba(120,100,60,.12);
+    animation:drop .7s cubic-bezier(.2,1.25,.4,1)}
+  .polaroid::before{content:'';position:absolute;top:-1.6cqh;left:50%;width:15cqw;height:3.6cqh;transform:translateX(-50%) rotate(2deg);
+    background:rgba(255,236,170,.55);box-shadow:0 0 .6cqh rgba(0,0,0,.25)}
+  .polaroid .ph{aspect-ratio:1/1;background:#111;overflow:hidden;box-shadow:inset 0 0 1.4cqh rgba(0,0,0,.6)}
+  .polaroid img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.16) saturate(1.08) contrast(1.04) brightness(1.02);
+    animation:develop 4.5s ease-out both}
+  .polaroid .cap{font-family:'Caveat','VT323',cursive;font-weight:700;font-size:3.7cqh;line-height:1.1;color:#2c2a3d;text-align:center;
+    min-height:8.2cqh;padding:1.3cqh .6cqw 1.5cqh;display:flex;align-items:center;justify-content:center;transform:rotate(.7deg);word-break:break-word}
+  @keyframes drop{from{transform:translateY(-4cqh) rotate(-9deg);opacity:0}to{transform:rotate(-2.4deg);opacity:1}}
+  @keyframes develop{0%{filter:brightness(.08) sepia(1) blur(1cqh)}55%{filter:brightness(.55) sepia(.7) saturate(.6) blur(.4cqh)}100%{filter:sepia(.16) saturate(1.08) contrast(1.04) brightness(1.02) blur(0)}}
+
+
+  #toast{position:absolute;left:50%;bottom:22cqh;transform:translate(-50%,1cqh);z-index:9;opacity:0;pointer-events:none;
+    font-family:'Press Start 2P',monospace;font-size:1.1cqh;color:#001110;background:var(--teal);padding:1.2cqh 1.6cqh;
+    box-shadow:0 0 2cqh rgba(63,240,216,.5);transition:opacity .3s,transform .3s;white-space:nowrap}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="144" height="256"></canvas>
+  <canvas id="g1" class="glow" width="144" height="256"></canvas>
+  <canvas id="g2" class="glow" width="144" height="256"></canvas>
+
+  <div id="shade"></div>
+
+  <div class="hud top">
+    <div class="names" id="names">sen <span class="h">♥</span> o</div>
+    <div class="days" id="days" title="tekrar oynatmak için dokun">0</div>
+    <div class="label">gündür birlikte</div>
+    <div class="clock" id="clock">00 SA 00 DK 00 SN</div>
+  </div>
+
+  <div class="hud bottom">
+    <div class="stg" id="stg">yeni ekilmiş bir tohum</div>
+    <div class="next" id="next"></div>
+    <div class="btns" id="btns">
+      <button id="musicBtn" class="hide">♪ ŞARKI</button>
+      <button id="noteBtn" class="hide">✉ NOT</button>
+      <button id="shareBtn" class="pk">GÖNDER ♥</button>
+      <button id="plantBtn">AĞACIMIZI DİK</button>
+    </div>
+  </div>
+
+  <div class="panel" id="setup">
+    <div class="card">
+      <button class="x" id="setupX">✕</button>
+      <h2>ağacınızı dikin</h2>
+      <p class="sub">birlikte olduğunuz her gün büyür.</p>
+      <label>İSİMLERİNİZ</label>
+      <div class="row">
+        <input id="na" maxlength="14" placeholder="sen" autocomplete="off">
+        <span class="amp">♥</span>
+        <input id="nb" maxlength="14" placeholder="o" autocomplete="off">
+      </div>
+      <label>BAŞLADIĞI GÜN</label>
+      <input id="nd" type="date">
+      <label>GİZLİ BİR NOT (İSTEĞE BAĞLI)</label>
+      <textarea id="nm" maxlength="220" placeholder="bunu sadece o açabilir…"></textarea>
+      <div class="err" id="err"></div>
+      <button class="go pk" id="goBtn">AĞACIMIZI DİKELİM ♥</button>
+    </div>
+  </div>
+
+  <div class="panel hide" id="letter">
+    <div class="card">
+      <button class="x" id="letterX">✕</button>
+      <h2>senin için ♥</h2>
+      <div class="polaroid hide" id="polaroid"><div class="ph"><img id="phImg" alt=""></div><div class="cap" id="phCap"></div></div>
+      <div class="note" id="noteText"></div>
+      <div class="from" id="noteFrom"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const W = 144, H = 256, TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const stage = $('stage');
+const cv = $('c'), ctx = cv.getContext('2d', { willReadFrequently: true });
+const g1 = $('g1').getContext('2d'), g2 = $('g2').getContext('2d');
+const gImg = g1.createImageData(W, H);
+ctx.imageSmoothingEnabled = false;
+
+/* ---------- deterministic randomness ---------- */
+function hashStr(s){ let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rnd(seed, n){ let x = (seed ^ Math.imul((n | 0) + 0x632be5ab, 0x9E3779B1)) >>> 0;
+  x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
+
+/* ---------- message encoding ---------- */
+const enc = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec = s => { try { if(!s) return ''; s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); } catch(e){ return ''; } };
+
+/* ---------- state ---------- */
+const P = new URLSearchParams(location.search);
+const parseDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return null; const d = new Date(+m[1], +m[2]-1, +m[3]); return isNaN(d) ? null : d; };
+/* ====== BURAYI DEGISTIR / EDIT HERE ====== */
+const COUPLE = {
+  a: 'eymen',          // senin adin (max 14 karakter)
+  b: 'elif',          // onun adi (max 14 karakter)
+  d: '2026-09-11',     // baslangic tarihi: YYYY-AA-GG
+  m: 'hayatımın anlamı seni çok seviyorum bu ağacı birlikte büyütelim ♥',  // gizli not (bos birakirsan NOTE butonu cikmaz)
+  configUrl: 'https://thammit1.github.io/agac-ayar/ayarlar.json',      // GitHub'daki ayarlar.json linki (https://KULLANICI.github.io/agac-ayar/ayarlar.json)
+  defaultSong: '',    // internet yokken/ayar gelmezse calacak sarki linki (bos olabilir)
+  hideButtons: true   // true: PLANT OURS ve SEND gizli (hediye) | false: orijinaldeki gibi hepsi gorunur
+};
+/* ========================================== */
+let S = { a: COUPLE.a.slice(0,14), b: COUPLE.b.slice(0,14), d: COUPLE.d, m: COUPLE.m };
+let start = parseDate(S.d);
+let hasCouple = !!(start && S.a && S.b && start <= new Date());
+let sample = !hasCouple;
+if (sample){ // pretty sample tree behind the setup card
+  const d = new Date(); d.setDate(d.getDate() - 1061); d.setHours(0,0,0,0);
+  start = d; S = { a:'sen', b:'o', d:'', m:'' };
+}
+let seed = hashStr(S.a + '♥' + S.b + S.d);
+const clean = P.has('clean');
+const month = new Date().getMonth();
+const winter = month === 11 || month <= 1;
+
+/* ---------- layout ---------- */
+const TX = 72;
+const gy = x => 207 + Math.round(Math.sin(x * 0.03 + 1.1) * 3 + Math.sin(x * 0.09) * 1.2);
+const TY = gy(TX) + 1;
+const TRUNK = 28, DEPTH = 8;
+const growth = days => clamp(Math.log(1 + days / 20) / Math.log(1 + 3653 / 20), 0, 1);
+const YD = n => Math.round(n * 365.25);
+const yearsOf = days => Math.floor(days / 365.25);
+
+/* ---------- gunun saatine gore gokyuzu + arazi ---------- */
+const bayer = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const raw32 = h => { const n = parseInt(h.slice(1), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
+const PH = {
+  night:{ g:1,   tint:[0,0,0],       ta:{far:0,mid:0,mist:0,gnd:0},
+          sky:['#000000','#010607','#020c0d','#041514','#061f1d','#0a2b28'] },
+  dawn: { g:.72, tint:[255,160,170], ta:{far:.30,mid:.20,mist:.45,gnd:.10},
+          sky:['#0d2542','#2a3f73','#7a5a9a','#d98aa8','#ffb199','#ffd9a8'] },
+  day:  { g:.52, tint:[205,255,240], ta:{far:.45,mid:.22,mist:.60,gnd:.04},
+          sky:['#0e6a8f','#1f93b5','#4cc0d3','#8fe3e0','#c2f5ea','#e8fff4'] },
+  dusk: { g:.72, tint:[255,140,120], ta:{far:.32,mid:.20,mist:.45,gnd:.10},
+          sky:['#1a1f4a','#3a2f6e','#8a3f84','#e0627a','#ff9a6a','#ffd08a'] }
+};
+const _cc = {};
+function colr(hex, ph, layer){
+  const key = hex + ph + layer; let v = _cc[key]; if (v !== undefined) return v;
+  const Q = PH[ph], n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (ph !== 'night'){
+    const f = c => 255 * Math.pow(c / 255, Q.g), a = Q.ta[layer] || 0;
+    r = f(r) + (Q.tint[0] - f(r)) * a; g = f(g) + (Q.tint[1] - f(g)) * a; b = f(b) + (Q.tint[2] - f(b)) * a;
+  }
+  return _cc[key] = ((255 << 24) | (Math.round(b) << 16) | (Math.round(g) << 8) | Math.round(r)) >>> 0;
+}
+function surf(){ const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); const im = x.createImageData(W, H); return { c, x, im, u: new Uint32Array(im.data.buffer) }; }
+const fm = x => Math.round(170 + Math.sin(x * .05 + 2) * 8 + Math.sin(x * .13) * 4 + Math.sin(x * .31) * 1.5);
+const mh = x => Math.round(188 + Math.sin(x * .04 + .5) * 6 + Math.sin(x * .11 + 1) * 3);
+const LAY = {};
+for (const ph of Object.keys(PH)){
+  const SK_ = surf(), LD_ = surf(), sk = PH[ph].sky.map(raw32);
+  for (let y = 0; y < H; y++){
+    const t = clamp(y / 212, 0, 1) * (sk.length - 1.001), i = Math.floor(t), f = t - i;
+    for (let x = 0; x < W; x++) SK_.u[y * W + x] = f > (bayer[y&3][x&3] + .5) / 16 ? sk[i+1] : sk[i];
+  }
+  const put = (x, y, hex, layer) => { LD_.u[y * W + x] = colr(hex, ph, layer); };
+  // far mountains (moonlit ridges)
+  for (let x = 0; x < W; x++){ const top = fm(x), right = fm(x + 1) > top;
+    for (let y = top; y < H; y++) put(x, y, y === top ? (right ? '#1a5a54' : '#0f3a36') : y < top + 3 && right ? '#0b2c29' : '#061d1c', 'far'); }
+  // mid hills
+  for (let x = 0; x < W; x++){ const top = mh(x);
+    for (let y = top; y < H; y++) put(x, y, y === top ? '#0c2f2c' : '#041514', 'mid'); }
+  // horizon mist
+  for (let y = 172; y < 212; y++){ const k = Math.exp(-Math.pow((y - 196) / 9, 2));
+    for (let x = 0; x < W; x++){ const n = rnd(555, x * 31 + y) * .25;
+      if ((k * .85 + n) * 16 > bayer[y&3][x&3] + 9) put(x, y, k > .7 ? '#12403c' : '#0c2f2c', 'mist'); } }
+  // ground
+  for (let x = 0; x < W; x++){
+    const top = gy(x);
+    for (let y = top; y < H; y++){
+      const dpt = y - top, r = rnd(777, x * 997 + y);
+      let c;
+      if (winter) c = dpt === 0 ? '#cfeee9' : dpt === 1 ? '#8fbdb6' : dpt < 4 ? '#163c39' : (r < .5 ? '#06171a' : '#041112');
+      else c = dpt === 0 ? '#145550' : dpt < 3 ? '#0d3532' : dpt < 7 ? (r < .7 ? '#082624' : '#0b2e2b') : dpt < 14 ? (bayer[y&3][x&3] > 6 ? '#061b1a' : '#041312') : (bayer[y&3][x&3] > 10 ? '#041110' : '#020b0a');
+      if (!winter && dpt > 3 && r > .985) c = '#164a45';
+      put(x, y, c, 'gnd');
+    }
+  }
+  SK_.x.putImageData(SK_.im, 0, 0); LD_.x.putImageData(LD_.im, 0, 0);
+  LAY[ph] = { sky: SK_.c, land: LD_.c };
+}
+// ay: halo + hilal
+const moonC = (() => {
+  const s = surf(), mx = 112, my = 64, mr = 6, set = (x, y, hex) => { s.u[(my + y) * W + mx + x] = raw32(hex); };
+  for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++){
+    const d = Math.hypot(x, y);
+    if (d > mr && d < mr + 11){ const k = 1 - (d - mr) / 11;
+      if (k * k * 16 > bayer[(y+32)&3][(x+32)&3] + .5) set(x, y, k > .6 ? '#0f3f3b' : '#0a2b29'); }
+  }
+  for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++){
+    const d = Math.hypot(x, y), d2 = Math.hypot(x - 3, y + 2);
+    if (d <= mr && d2 > mr - 1) set(x, y, d > mr - 1.2 ? '#9fd8cf' : '#e4fffa');
+  }
+  s.x.putImageData(s.im, 0, 0); return s.c;
+})();
+// gunes
+function makeSun(core, edge, halo){
+  const s = surf(), cx = 20, cy = 20, r = 6;
+  for (let y = -19; y <= 19; y++) for (let x = -19; x <= 19; x++){
+    const d = Math.hypot(x, y);
+    if (d > r && d < r + 13){ const k = 1 - (d - r) / 13; if (k * k * 16 > bayer[(y+40)&3][(x+40)&3] + .5) s.u[(cy + y) * W + cx + x] = raw32(halo); }
+    else if (d <= r) s.u[(cy + y) * W + cx + x] = raw32(d > r - 1.3 ? edge : core);
+  }
+  s.x.putImageData(s.im, 0, 0); return s.c;
+}
+const sunHi = makeSun('#fff6c8', '#ffe9a0', '#ffe9a0'), sunLo = makeSun('#ffd2b8', '#ff9a7a', '#ff9aa8');
+
+/* ---------- gun dongusu durumu ---------- */
+
+/* ---------- gun dogumu / batimi (Istanbul) ---------- */
+function sunTimesFor(date, lat, lon){ // NOAA / Almanac yontemi; sonuc: yerel saat (cihazin saat dilimi)
+  const rad = Math.PI / 180, N = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 864e5), tz = -date.getTimezoneOffset() / 60, lngH = lon / 15;
+  const calc = rise => {
+    const t = N + ((rise ? 6 : 18) - lngH) / 24, M = .9856 * t - 3.289;
+    let L = (M + 1.916 * Math.sin(M * rad) + .02 * Math.sin(2 * M * rad) + 282.634) % 360; if (L < 0) L += 360;
+    let RA = Math.atan(.91764 * Math.tan(L * rad)) / rad; RA = ((RA % 360) + 360) % 360;
+    RA += Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90; RA /= 15;
+    const sinD = .39782 * Math.sin(L * rad), cosD = Math.cos(Math.asin(sinD));
+    const cosH = (Math.cos(90.833 * rad) - sinD * Math.sin(lat * rad)) / (cosD * Math.cos(lat * rad));
+    if (cosH > 1 || cosH < -1) return null;
+    const H = (rise ? 360 - Math.acos(cosH) / rad : Math.acos(cosH) / rad) / 15;
+    let UT = (H + RA - .06571 * t - 6.622 - lngH) % 24; if (UT < 0) UT += 24;
+    return (UT + tz + 24) % 24;
+  };
+  const sr = calc(true), ss = calc(false);
+  if (sr === null || ss === null || ss - sr < 3 || ss - sr > 22) return null;
+  return { sr, ss };
+}
+
+const smooth = k => k * k * (3 - 2 * k);
+const DK = { night:1, dawn:.45, day:0, dusk:.45 };
+let ENV = { a:'night', b:'night', k:0, t:0 }, DARK = 1, LIT = 1, SK = 1, MK = 1, SR = 6.5, SS = 19, lastDark = -1;
+const SAAT = P.get('saat'); // deneme icin: ?saat=14.5
+function nowTod(){ if (SAAT !== null && !isNaN(+SAAT)) return +SAAT; const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
+function updateEnv(){
+  const d = new Date(), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), c = Math.cos(TAU * (doy - 172) / 365);
+  SR = 6.55 - .7 * c; SS = 18.9 + 1.95 * c;             // konum yoksa: Istanbul civari, mevsime gore
+  { const st = sunTimesFor(d, 41.01, 28.98); if (st){ SR = st.sr; SS = st.ss; } } // Istanbul
+  const t = nowTod(), K = [[SR - .8, 'night'], [SR, 'dawn'], [SR + 1.3, 'day'], [SS - 1.3, 'day'], [SS, 'dusk'], [SS + .9, 'night']];
+  let a = 'night', b = 'night', k = 0;
+  if (t > K[0][0] && t < K[5][0]) for (let i = 0; i < 5; i++) if (t < K[i+1][0]){ a = K[i][1]; b = K[i+1][1]; k = smooth(clamp((t - K[i][0]) / (K[i+1][0] - K[i][0]), 0, 1)); break; }
+  ENV = { a, b, k, t };
+  DARK = DK[a] + (DK[b] - DK[a]) * k;
+  LIT = clamp((DARK - .15) / .5, 0, 1); SK = clamp((DARK - .4) / .6, 0, 1); MK = clamp((DARK - .3) / .5, 0, 1);
+  if (Math.abs(DARK - lastDark) > .01){ lastDark = DARK;
+    stage.classList.toggle('gun', DARK < .6); stage.style.setProperty('--vig', (.3 + .35 * DARK).toFixed(2)); stage.style.setProperty('--shade', ((1 - DARK) * .72).toFixed(2)); }
+}
+function drawSun(){
+  const u = (ENV.t - SR) / (SS - SR); if (u < -.12 || u > 1.12) return;
+  const sx = Math.round(14 + 116 * u), sy = Math.round(205 - 127 * Math.sin(Math.PI * u)), alt = Math.max(0, Math.sin(Math.PI * u)), lo = clamp(1 - alt * 2.4, 0, 1);
+  ctx.drawImage(sunLo, 0, 0, 40, 40, sx - 20, sy - 20, 40, 40);
+  if (lo < 1){ ctx.globalAlpha = 1 - lo; ctx.drawImage(sunHi, 0, 0, 40, 40, sx - 20, sy - 20, 40, 40); ctx.globalAlpha = 1; }
+}
+const clouds = Array.from({ length: 6 }, (_, i) => ({ x: rnd(301, i) * W, y: 34 + rnd(302, i) * 84, v: .015 + rnd(303, i) * .03, s: 1 + Math.floor(rnd(304, i) * 2) }));
+function drawClouds(){
+  const k = 1 - DARK; if (k < .05) return;
+  const u = clamp(DARK / .45, 0, 1);
+  ctx.fillStyle = 'rgb(255,' + Math.round(255 - 60 * u) + ',' + Math.round(252 - 60 * u) + ')'; ctx.globalAlpha = clamp(k * 1.4, 0, .85);
+  for (const c of clouds){
+    c.x += c.v; if (c.x > W + 30) c.x = -30;
+    const s = c.s, x = Math.round(c.x), y = Math.round(c.y);
+    ctx.fillRect(x + 3 * s, y, 7 * s, s); ctx.fillRect(x, y + s, 14 * s, s); ctx.fillRect(x + 2 * s, y + 2 * s, 10 * s, s);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawSkyAndLand(){
+  const e = ENV, mix = e.k > .003 && e.a !== e.b;
+  ctx.drawImage(LAY[e.a].sky, 0, 0);
+  if (mix){ ctx.globalAlpha = e.k; ctx.drawImage(LAY[e.b].sky, 0, 0); ctx.globalAlpha = 1; }
+  drawSun(); drawClouds();
+  ctx.drawImage(LAY[e.a].land, 0, 0);
+  if (mix){ ctx.globalAlpha = e.k; ctx.drawImage(LAY[e.b].land, 0, 0); ctx.globalAlpha = 1; }
+  if (MK > .01){ ctx.globalAlpha = MK; ctx.drawImage(moonC, 0, 0); ctx.globalAlpha = 1; }
+}
+
+/* ---------- foreground ---------- */
+const fg = document.createElement('canvas'); fg.width = W; fg.height = H;
+(function paintFg(){
+  const f = fg.getContext('2d');
+  const mound = (x0, x1, peak, dir) => {
+    for (let x = x0; x <= x1; x++){
+      const u = dir > 0 ? (x - x0) / (x1 - x0) : (x1 - x) / (x1 - x0);
+      const top = Math.round(peak + u * u * 40);
+      if (top >= H) continue;
+      f.fillStyle = '#010505'; f.fillRect(x, top, 1, H - top);
+      const bl = rnd(601, x) < .7 ? 1 + Math.floor(rnd(602, x) * 5) : 0;
+      if (bl){ f.fillRect(x, top - bl, 1, bl); if (rnd(603, x) < .35){ f.fillStyle = '#0a2b28'; f.fillRect(x, top - bl, 1, 1); } }
+    }
+  };
+  mound(0, 46, 228, 1);
+  mound(104, 143, 234, -1);
+  // glowing mushrooms + reeds
+  [[8, 0], [13, 1], [19, 0]].forEach(([x, k]) => { const top = Math.round(228 + Math.pow(x / 46, 2) * 40);
+    f.fillStyle = '#0a2b28'; f.fillRect(x, top - 2, 1, 2);
+    f.fillStyle = k ? '#ff8fc8' : '#5ff2dc'; f.fillRect(x - 1, top - 3, 3, 1); f.fillRect(x, top - 4, 1, 1); });
+  for (let i = 0; i < 6; i++){ const x = 128 + i * 2 + (i & 1); const top = Math.round(234 + Math.pow((143 - x) / 39, 2) * 40);
+    f.fillStyle = '#010505'; f.fillRect(x, top - 9 - (i % 3) * 2, 1, 10 + (i % 3) * 2); }
+})();
+
+/* ---------- tree (cached offscreen) ---------- */
+const tc = document.createElement('canvas'); tc.width = W; tc.height = H;
+const tx = tc.getContext('2d');
+let segs = [], tips = [], swingPt = null, trunkBonus = 0;
+
+function grow(x, y, ang, len, id, d, L, t){
+  const v = clamp(L - d, 0, 1); if (v <= 0) return;
+  const a = ang + Math.sin(t * 1.2 + id * 0.37) * 0.013 * d;
+  const l = len * v;
+  const x2 = x + Math.sin(a) * l, y2 = y - Math.cos(a) * l;
+  const w = Math.max(1, Math.round((L - d) * 0.72)) + (d <= 1 ? trunkBonus : 0);
+  segs.push([x, y, x2, y2, w, d]);
+  if (d >= L - 3 && L > 0.4) tips.push({ x: x2, y: y2, id, d, inner: d < L - 1.8, v: clamp(L - d - 0.15, 0, 1) });
+  if (v < 1) return;
+  const n = (d >= 1 && d <= 4 && rnd(seed, id * 13 + 3) < .33) ? 3 : 2;
+  for (let k = 0; k < n; k++){
+    const cid = id * 3 + k + 1;
+    const sp = (.26 + rnd(seed, cid * 7 + 1) * .26) * (d < 2 ? 1.15 : .9);
+    let off = n === 2 ? (k === 0 ? -sp : sp) : (k - 1) * sp * 1.1;
+    off += (rnd(seed, cid * 7 + 2) - .5) * .18;
+    const na = clamp(a * .72 + off, -1.05, 1.05);
+    grow(x2, y2, na, len * (.66 + rnd(seed, cid * 7 + 3) * .11), cid, d + 1, L, t);
+  }
+}
+
+const C32 = h => { const n = parseInt(h.slice(1), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
+const PAL = {
+  back:  ['#031a18', '#052623', '#08332f', '#0c423d', '#10524b'].map(C32),
+  front: ['#0c423d', '#13635c', '#1c8c81', '#3fd6c2', '#9affee'].map(C32),
+  goldB: ['#1e1306', '#33210a', '#4d3410', '#6b4a16', '#8a5f1a'].map(C32),
+  goldF: ['#6b4a16', '#a37424', '#d9a440', '#ffd27a', '#fff3c4'].map(C32),
+  outline: C32('#020c0b'),
+  pink: C32('#ff8fc8'), pinkL: C32('#ffd1e8'), white: C32('#ffffff'), coral: C32('#ff7f6e')
+};
+const lc = document.createElement('canvas'); lc.width = W; lc.height = H;
+const lctx = lc.getContext('2d'), limg = lctx.createImageData(W, H), lbuf = new Uint32Array(limg.data.buffer);
+function clump(cx, cy, r, pal, cid, bloomP, lift, Y){
+  const x0 = Math.max(0, Math.floor(cx - r - 1)), x1 = Math.min(W - 1, Math.ceil(cx + r + 1));
+  const y0 = Math.max(0, Math.floor(cy - r - 1)), y1 = Math.min(H - 1, Math.ceil(cy + r + 1));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
+    const dx = x - cx, dy = (y - cy) / .88, d = Math.sqrt(dx * dx + dy * dy);
+    const rx = Math.round(dx) + 32, ry = Math.round(dy) + 32, h = rnd(cid, rx * 97 + ry);
+    if (d > r + (h - .5) * 1.7) continue;
+    if (!pal){ lbuf[y * W + x] = PAL.outline; continue; }
+    let v = (dx * .55 - dy * .83) / (r + .01) * .75 + (1 - d / (r + .01)) * .3 + lift + (bayer[y & 3][x & 3] / 16 - .5) * .4;
+    const i = v < -.45 ? 0 : v < -.1 ? 1 : v < .25 ? 2 : v < .6 ? 3 : 4;
+    let col = pal[i];
+    if (bloomP && i >= 1 && rnd(cid + 3, rx * 97 + ry) < bloomP){
+      const k = rnd(cid + 5, rx * 97 + ry);
+      col = (Y >= 35 && k < .35) ? PAL.coral : (Y >= 20 && k > .72) ? PAL.white : i >= 3 ? PAL.pinkL : PAL.pink;
+    }
+    lbuf[y * W + x] = col;
+  }
+}
+function thick(c, x0, y0, x1, y1, w, col, rim){
+  const dx = x1 - x0, dy = y1 - y0, steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))));
+  for (let i = 0; i <= steps; i++){
+    const px = Math.round(x0 + dx * i / steps - w / 2), py = Math.round(y0 + dy * i / steps - w / 2);
+    c.fillStyle = col; c.fillRect(px, py, w, w);
+    if (w >= 2){ c.fillStyle = rim; c.fillRect(px + w - 1, py, 1, w); }
+  }
+}
+
+function paintTree(t, days){
+  const g = growth(days), L = g * DEPTH;
+  tx.clearRect(0, 0, W, H);
+  segs = []; tips = []; swingPt = null;
+
+  if (days < 7){ // the seed / first sprout
+    tx.fillStyle = '#1a1210'; tx.fillRect(TX - 4, TY - 1, 9, 2); tx.fillRect(TX - 2, TY - 2, 5, 1);
+    const h = 1 + Math.floor(days * .7);
+    tx.fillStyle = '#1fa69a'; tx.fillRect(TX, TY - 2 - h, 1, h);
+    if (days >= 1){ tx.fillStyle = '#3fd6c2'; tx.fillRect(TX - 1, TY - 2 - h, 1, 1); tx.fillRect(TX + 1, TY - 3 - h, 1, 1); }
+    if (days >= 4){ tx.fillStyle = '#8affea'; tx.fillRect(TX - 2, TY - 3 - h, 1, 1); tx.fillRect(TX + 2, TY - 4 - h, 1, 1); }
+    return;
+  }
+
+  const Y = yearsOf(days);
+  trunkBonus = (Y >= 20 ? 1 : 0) + (Y >= 35 ? 1 : 0);
+  grow(TX, TY, 0, TRUNK * (.35 + .65 * g), 0, 0, L, t);
+  // dome the crown: lift the middle, keep the edges
+  if (tips.length > 6){
+    let half = 1; for (const tp of tips) half = Math.max(half, Math.abs(tp.x - TX));
+    const domeH = g * 11;
+    for (const tp of tips){ const u = (tp.x - TX) / half; tp.y -= (1 - u * u) * domeH * (tp.inner ? .55 : 1); }
+  }
+
+  // swing anchor: lowest limb crossing x = TX-20
+  // try the widest spot first, then move closer to the trunk for young trees
+  const tw0 = segs.length ? segs[0][4] : 1;
+  for (let SX = TX - 20; SX <= TX - Math.ceil(tw0 / 2) - 6 && !swingPt; SX++){
+    for (const s of segs){ if (s[5] < 1 || s[5] > 3) continue; const lo = Math.min(s[0], s[2]), hi = Math.max(s[0], s[2]);
+      if (hi - lo < 1 || SX < lo || SX > hi) continue; const yy = s[1] + (s[3] - s[1]) * (SX - s[0]) / (s[2] - s[0]);
+      if (!swingPt || yy > swingPt.y) swingPt = { x: SX, y: yy + 1 }; }
+  }
+  // trunk + branches
+  const rimC = Y >= 25 ? '#8fb3ae' : '#2f6a64';
+  for (const s of segs){ if (s[5] > L - 1.2 && L > 2) continue; thick(tx, s[0], s[1], s[2], s[3], s[4], s[5] <= 2 ? '#1a1514' : '#120e0d', s[5] <= 2 ? rimC : '#1f3e3b'); }
+  const tw = segs.length ? segs[0][4] : 1;
+  if (tw >= 3){ tx.fillStyle = '#1a1514'; tx.fillRect(TX - Math.ceil(tw/2) - 1, TY - 2, tw + 3, 2); tx.fillStyle = '#2f6a64'; tx.fillRect(TX + Math.floor(tw/2) + 1, TY - 2, 1, 1); }
+
+  // carved heart (1 year +)
+  if (days >= 365 && tw >= 5){
+    const hx = TX - 2, hy = TY - 15, pat = ['.X.X.','XXXXX','.XXX.','..X..'];
+    tx.fillStyle = '#ff8fc8';
+    pat.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'X') tx.fillRect(hx + i, hy + j, 1, 1); }));
+  }
+
+  // canopy: outline → shadow layer → lit layer, light from the moon (upper right)
+  const bloomP = days >= 365 ? clamp(.05 + Y * .028, 0, .32) : 0;
+  const PB = Y >= 50 ? PAL.goldB : PAL.back, PF = Y >= 50 ? PAL.goldF : PAL.front;
+  lbuf.fill(0);
+  const clumps = tips.map(tp => {
+    const r = (2.4 + g * 5) * (.5 + .5 * tp.v) * (tp.inner ? .85 : 1);
+    return { x: tp.x, y: tp.y, r, cid: tp.id + 1 };
+  });
+  for (const c of clumps) clump(c.x - .6, c.y + .8, c.r + 1.1, null, c.cid, 0, 0);
+  for (const c of clumps) clump(c.x - .6, c.y + .8, c.r, PB, c.cid, bloomP * .5, -.15, Y);
+  for (const c of clumps) clump(c.x + .7, c.y - 1.1, c.r * .7, PF, c.cid + 7, bloomP, .12, Y);
+  lctx.putImageData(limg, 0, 0);
+  tx.drawImage(lc, 0, 0);
+
+  // roots (5 years +)
+  if (days >= YD(5) && tw >= 5){
+    tx.fillStyle = '#1a1514';
+    for (let i = 1; i <= 5; i++){ tx.fillRect(TX - Math.ceil(tw/2) - i, TY - 1 + (i > 3 ? 1 : 0), 1, 1); tx.fillRect(TX + Math.floor(tw/2) + i, TY - 1 + (i > 3 ? 1 : 0), 1, 1); }
+    tx.fillStyle = '#2f6a64'; tx.fillRect(TX + Math.floor(tw/2) + 1, TY - 1, 2, 1);
+  }
+
+  // lanterns: one for every year together
+  const yrs = Math.min(Y, 14);
+  const LC = Y >= 50 ? ['#ffe08a', '#fff8dc'] : Y >= 40 ? ['#ff3d6e', '#ffb3c6'] : ['#ffcf6e', '#fff3c4'];
+  const ys = tips.map(p => p.y).sort((a, b) => a - b), mid = ys.length ? ys[Math.floor(ys.length * .55)] : 0;
+  const cand = tips.filter(p => p.y >= mid && Math.abs(p.x - TX) > 6).sort((a, b) => rnd(seed, a.id + 31) - rnd(seed, b.id + 31));
+  if (yrs > 0 && tips.length){
+    const picked = [];
+    for (const p of cand){ if (picked.length >= yrs) break; if (picked.every(q => Math.hypot(q.x - p.x, q.y - p.y) > 9)) picked.push(p); }
+    picked.forEach((p, i) => {
+      const lx = Math.round(p.x), ly = Math.round(p.y) + 2;
+      const fl = (.8 + Math.sin(t * 5 + i * 1.7) * .12 + Math.sin(t * 11 + i) * .08) * (.3 + .7 * LIT);
+      tx.globalAlpha = .18 * fl; tx.fillStyle = LC[0]; tx.fillRect(lx - 2, ly + 1, 5, 6); tx.globalAlpha = 1;
+      tx.fillStyle = '#4a6a66'; tx.fillRect(lx, ly - 1, 1, 2);
+      tx.fillStyle = '#7a4a1a'; tx.fillRect(lx - 1, ly + 1, 3, 1);
+      tx.globalAlpha = fl; tx.fillStyle = LC[0]; tx.fillRect(lx - 1, ly + 2, 3, 2); tx.globalAlpha = 1;
+      tx.fillStyle = LC[1]; tx.fillRect(lx, ly + 2, 1, 1);
+    });
+  }
+  // owl (13 years)
+  if (Y >= 13 && cand.length){
+    let o = cand[0], best = 1e9;
+    for (const p of cand){ const dd = Math.hypot(p.x - (TX + 20), p.y - (mid + 4)); if (dd < best){ best = dd; o = p; } }
+    const ox = Math.round(o.x), oy = Math.round(o.y);
+    tx.fillStyle = '#2a1f1d'; tx.fillRect(ox - 1, oy - 4, 3, 4); tx.fillRect(ox - 1, oy - 5, 1, 1); tx.fillRect(ox + 1, oy - 5, 1, 1);
+    tx.fillStyle = '#4a3a35'; tx.fillRect(ox, oy - 2, 1, 2);
+    if ((t % 6) > .2 && LIT > .35){ tx.fillStyle = '#ffcf6e'; tx.fillRect(ox - 1, oy - 3, 1, 1); tx.fillRect(ox + 1, oy - 3, 1, 1); }
+  }
+
+  // swing (100 days +)
+  if (days >= 100 && swingPt){
+    const seatY = TY - 11;
+    if (seatY - swingPt.y > 10){
+      const s = Math.sin(t * 1.1) * 1.6;
+      const sx = Math.round(swingPt.x + s);
+      thick(tx, swingPt.x - 3, swingPt.y, sx - 3, seatY, 1, '#6a8f8a', '#6a8f8a');
+      thick(tx, swingPt.x + 3, swingPt.y, sx + 3, seatY, 1, '#6a8f8a', '#6a8f8a');
+      tx.fillStyle = '#3b2a22'; tx.fillRect(sx - 4, seatY, 9, 2);
+      tx.fillStyle = '#6a4c3c'; tx.fillRect(sx - 4, seatY, 9, 1);
+    }
+  }
+}
+
+/* ---------- scenery ---------- */
+const stars = Array.from({ length: 52 }, (_, i) => ({ x: Math.floor(rnd(11, i) * W), y: Math.floor(rnd(12, i) * 175), s: .6 + rnd(13, i) * 2, p: rnd(14, i) * TAU, big: i < 5 }));
+function drawStars(t){
+  if (SK < .02) return;
+  for (const s of stars){
+    const k = .35 + .65 * (Math.sin(t * s.s + s.p) * .5 + .5);
+    ctx.globalAlpha = k * SK; ctx.fillStyle = k > .82 ? '#effffc' : '#6fd6c9';
+    ctx.fillRect(s.x, s.y, 1, 1);
+    if (s.big && k > .7){ ctx.globalAlpha = (k - .7) * 2 * SK; ctx.fillStyle = '#6fd6c9';
+      ctx.fillRect(s.x - 1, s.y, 1, 1); ctx.fillRect(s.x + 1, s.y, 1, 1); ctx.fillRect(s.x, s.y - 1, 1, 1); ctx.fillRect(s.x, s.y + 1, 1, 1); }
+  }
+  ctx.globalAlpha = 1;
+}
+let shoot = null;
+function drawShoot(){
+  if (SK < .7){ shoot = null; return; }
+  if (!shoot && Math.random() < .0025) shoot = { x: 30 + Math.random() * 100, y: 8 + Math.random() * 50, vx: (Math.random() < .5 ? -1 : 1) * (1.4 + Math.random()), vy: .55, life: 0 };
+  if (!shoot) return;
+  shoot.life++; shoot.x += shoot.vx; shoot.y += shoot.vy;
+  for (let i = 0; i < 8; i++){ ctx.globalAlpha = (1 - i / 8) * (1 - shoot.life / 46); ctx.fillStyle = i < 2 ? '#ffffff' : '#7fe9da';
+    ctx.fillRect(Math.round(shoot.x - shoot.vx * i * .8), Math.round(shoot.y - shoot.vy * i * .8), 1, 1); }
+  ctx.globalAlpha = 1;
+  if (shoot.life > 46) shoot = null;
+}
+const blades = Array.from({ length: W }, (_, x) => rnd(21, x) < .55 ? 1 + Math.floor(rnd(22, x) * 3) : 0);
+function drawGrass(t){
+  for (let x = 0; x < W; x++){
+    const h = winter ? (blades[x] > 2 ? 1 : 0) : blades[x]; if (!h) continue;
+    const top = gy(x), sw = Math.round(Math.sin(t * 1.8 + x * .21) * .6);
+    for (let j = 1; j <= h; j++){ ctx.fillStyle = j === h ? '#1fa69a' : '#13635d'; ctx.fillRect(x + (j === h ? sw : 0), top - j, 1, 1); }
+  }
+}
+function drawHouse(t){
+  const x0 = 106, by = gy(115) + 1;
+  ctx.globalAlpha = .13 * LIT; ctx.fillStyle = '#ffcf6e'; ctx.fillRect(x0 - 2, by - 12, 14, 12); ctx.globalAlpha = 1;
+  ctx.fillStyle = '#132322'; ctx.fillRect(x0, by - 10, 18, 10);
+  ctx.fillStyle = '#0d1918'; ctx.fillRect(x0 + 17, by - 10, 1, 10);
+  ctx.fillStyle = '#0d1918'; ctx.fillRect(x0 + 13, by - 18, 2, 5);
+  for (let i = 0; i < 7; i++){ ctx.fillStyle = '#0a1414'; ctx.fillRect(x0 - 1 + i, by - 11 - i, 20 - 2 * i, 1);
+    ctx.fillStyle = winter ? '#cfeee9' : '#1fa69a'; ctx.fillRect(x0 - 1 + i, by - 11 - i, 1, 1); ctx.fillRect(x0 + 18 - i, by - 11 - i, 1, 1); }
+  const fl = .85 + Math.sin(t * 7) * .08 + Math.sin(t * 13) * .05;
+  ctx.globalAlpha = fl * (.3 + .7 * LIT); ctx.fillStyle = '#ffcf6e'; ctx.fillRect(x0 + 3, by - 7, 4, 3); ctx.globalAlpha = 1;
+  ctx.fillStyle = '#7a4a1a'; ctx.fillRect(x0 + 5, by - 7, 1, 3);
+  ctx.fillStyle = '#2a1c14'; ctx.fillRect(x0 + 11, by - 6, 3, 6);
+  ctx.fillStyle = '#ffcf6e'; ctx.fillRect(x0 + 13, by - 3, 1, 1);
+  for (let k = 0; k < 4; k++){
+    const ph = (t * .22 + k / 4) % 1;
+    ctx.globalAlpha = (1 - ph) * .45; ctx.fillStyle = '#7fa7a2';
+    ctx.fillRect(Math.round(x0 + 14 + Math.sin(ph * 6 + k) * 2), Math.round(by - 19 - ph * 22), ph > .4 ? 2 : 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- yearly scenery ---------- */
+function drawAurora(t){ // 6 years
+  if (SK < .02) return;
+  for (let x = 0; x < W; x++){
+    const cy = 46 + Math.sin(x * .045 + t * .25) * 9 + Math.sin(x * .12 + t * .55) * 3;
+    const len = 10 + Math.round((Math.sin(x * .3 + t * .8) * .5 + .5) * 10);
+    for (let j = 0; j < len; j++){
+      const k = 1 - j / len; if (k * 16 < bayer[(x + j) & 3][x & 3]) continue;
+      ctx.globalAlpha = (.16 + .2 * k * (Math.sin(t * .6 + x * .07) * .5 + .5)) * SK;
+      ctx.fillStyle = j < 2 ? '#ff8fc8' : k > .5 ? '#3ff0d8' : '#1fa69a';
+      ctx.fillRect(x, Math.round(cy + j), 1, 1);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawFlowers(t, days){ // 3 years
+  const dens = clamp(.08 + (yearsOf(days) - 3) * .03, .08, .22);
+  const cols = ['#ff8fc8', '#ffd1e8', '#f6ffb0', '#8affea'];
+  for (let x = 1; x < W - 1; x++){
+    if (rnd(41, x) > dens) continue;
+    const top = gy(x), h = 2 + Math.floor(rnd(42, x) * 2), sw = Math.round(Math.sin(t * 1.5 + x * .3) * .5);
+    ctx.fillStyle = '#13635d'; ctx.fillRect(x, top - h + 1, 1, h - 1);
+    ctx.fillStyle = cols[Math.floor(rnd(43, x) * cols.length)]; ctx.fillRect(x + sw, top - h, 1, 1);
+  }
+}
+function drawPond(t){ // 4 years
+  const cx = 22, hw = 15;
+  for (let x = cx - hw; x <= cx + hw; x++){
+    const e = 1 - Math.pow((x - cx) / hw, 2); const dep = Math.round(e * 4); if (dep < 1) continue;
+    const top = gy(x);
+    for (let y = 0; y < dep; y++){ ctx.fillStyle = y === 0 ? '#0f4a45' : '#06201e'; ctx.fillRect(x, top + y, 1, 1); }
+    if (Math.sin(x * .9 + t * 2.2) > .75){ ctx.fillStyle = '#5ff2dc'; ctx.fillRect(x, top + 1, 1, 1); }
+    if (Math.abs(x - (cx + 4)) < 2 && Math.sin(t * 3 + x) > -.3){ ctx.fillStyle = '#e4fffa'; ctx.fillRect(x, top + 1 + (x & 1), 1, 1); }
+  }
+}
+function drawCat(t){ // 5 years: on the roof
+  const x0 = 106, by = gy(115) + 1, cx = x0 + 6, cy = by - 17;
+  ctx.fillStyle = '#000'; ctx.fillRect(cx, cy - 2, 3, 2); ctx.fillRect(cx, cy - 3, 1, 1); ctx.fillRect(cx + 2, cy - 3, 1, 1); ctx.fillRect(cx - 1, cy, 4, 1);
+  const tl = Math.sin(t * 1.4) > 0 ? 1 : 0; ctx.fillRect(cx + 3, cy - 1 - tl, 1, 1 + tl);
+  if ((t % 5) > .18 && LIT > .35){ ctx.fillStyle = '#3ff0d8'; ctx.fillRect(cx, cy - 2, 1, 1); ctx.fillRect(cx + 2, cy - 2, 1, 1); }
+}
+function drawLamp(t){ // 7 years
+  const x = 94, top = gy(x);
+  ctx.globalAlpha = .12 * LIT; ctx.fillStyle = '#ffcf6e'; ctx.fillRect(x - 5, top - 1, 11, 2); ctx.fillRect(x - 3, top - 17, 7, 6); ctx.globalAlpha = 1;
+  ctx.fillStyle = '#1b2b2a'; ctx.fillRect(x, top - 13, 1, 13); ctx.fillRect(x - 1, top - 1, 3, 1); ctx.fillRect(x - 1, top - 16, 3, 1);
+  ctx.globalAlpha = (.9 + Math.sin(t * 9) * .08) * (.25 + .75 * LIT); ctx.fillStyle = '#ffcf6e'; ctx.fillRect(x - 1, top - 15, 3, 2); ctx.globalAlpha = 1;
+}
+function drawLights(t){ // 8 years: from the tree to the house
+  const ax = TX + 14, ay = TY - 40, bx = 105, by = gy(115) - 9;
+  for (let i = 0; i <= 40; i++){
+    const u = i / 40, x = Math.round(ax + (bx - ax) * u), y = Math.round(ay + (by - ay) * u + Math.sin(Math.PI * u) * 7);
+    ctx.fillStyle = '#2a4a47'; ctx.fillRect(x, y, 1, 1);
+    if (i % 4 === 2){
+      const on = Math.sin(t * 2.4 + i) > -.6; const c = ['#ff8fc8', '#3ff0d8', '#ffcf6e'][(i / 4 | 0) % 3];
+      if (on){ ctx.globalAlpha = .3 * LIT; ctx.fillStyle = c; ctx.fillRect(x - 1, y, 3, 2); ctx.globalAlpha = 1; ctx.fillStyle = c; ctx.fillRect(x, y + 1, 1, 1); }
+    }
+  }
+}
+function drawFullMoon(){ // 10 years
+  const mx = 112, my = 64, mr = 6;
+  for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++){
+    const d = Math.hypot(x, y); if (d > mr) continue;
+    ctx.fillStyle = d > mr - 1.2 ? '#9fd8cf' : ((x === -2 && y === 1) || (x === 2 && y === -2) || (x === 1 && y === 3)) ? '#bfe9e2' : '#f2fffc';
+    ctx.fillRect(mx + x, my + y, 1, 1);
+  }
+}
+
+function drawYearStars(t, Y){ // one new star for every year past 10
+  if (SK < .02) return;
+  const n = Math.min(Y - 10, 40);
+  for (let i = 0; i < n; i++){
+    const x = 6 + Math.floor(rnd(51, i) * (W - 12)), y = 14 + Math.floor(rnd(52, i) * 150);
+    const k = .55 + .45 * (Math.sin(t * .8 + i * 1.3) * .5 + .5), c = i % 3 === 0 ? '#ff8fc8' : i % 3 === 1 ? '#8affea' : '#ffffff';
+    ctx.globalAlpha = k * .5 * SK; ctx.fillStyle = c;
+    ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1); ctx.fillRect(x, y + 1, 1, 1);
+    ctx.globalAlpha = k * SK; ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawSapphire(t){ // 45 years
+  for (let i = 0; i < 18; i++){
+    const x = Math.floor(rnd(61, i) * W), y = Math.floor(rnd(62, i) * 170);
+    ctx.globalAlpha = (.4 + .6 * (Math.sin(t * 1.7 + i * 2.1) * .5 + .5)) * SK; ctx.fillStyle = i & 1 ? '#5b8cff' : '#9fc0ff'; ctx.fillRect(x, y, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawSilverRing(t){ // 25 years: silver halo round the moon
+  const mx = 112, my = 64;
+  for (let a = 0; a < 48; a++){
+    const an = a / 48 * TAU, x = Math.round(mx + Math.cos(an) * 10), y = Math.round(my + Math.sin(an) * 10);
+    ctx.globalAlpha = (.35 + .3 * Math.sin(t * 1.5 + a * .5)) * MK; ctx.fillStyle = '#dfeeee'; ctx.fillRect(x, y, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawBench(){ // 11 years
+  const x = TX + 9, top = gy(x + 4);
+  ctx.fillStyle = '#3b2a22'; ctx.fillRect(x, top - 4, 9, 1); ctx.fillRect(x, top - 7, 9, 1);
+  ctx.fillStyle = '#6a4c3c'; ctx.fillRect(x, top - 4, 9, 1 / 1); ctx.fillStyle = '#1b1312';
+  ctx.fillRect(x, top - 7, 1, 7); ctx.fillRect(x + 8, top - 7, 1, 7); ctx.fillRect(x + 1, top - 3, 1, 3); ctx.fillRect(x + 7, top - 3, 1, 3);
+}
+function drawFence(){ // 12 years
+  for (const [a, b] of [[97, 104], [127, 143]]){
+    for (let x = a; x <= b; x++){
+      const top = gy(x);
+      if ((x - a) % 3 === 0){ ctx.fillStyle = '#9fbfba'; ctx.fillRect(x, top - 5, 1, 5); ctx.fillStyle = '#dff1ee'; ctx.fillRect(x, top - 6, 1, 1); }
+      ctx.fillStyle = '#6f8f8a'; ctx.fillRect(x, top - 4, 1, 1); ctx.fillRect(x, top - 2, 1, 1);
+    }
+  }
+}
+function drawCrystals(t){ // 15 years
+  for (let i = 0; i < 16; i++){
+    const x = Math.floor(rnd(71, i) * W), y = gy(x) + 1 + Math.floor(rnd(72, i) * 6);
+    const k = Math.sin(t * 2.3 + i * 1.9); if (k < .55) continue;
+    ctx.fillStyle = k > .92 ? '#ffffff' : '#8affea'; ctx.fillRect(x, y, 1, 1);
+    if (k > .9){ ctx.globalAlpha = .5; ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.globalAlpha = 1; }
+  }
+}
+function drawVine(){ // 22 years
+  const x0 = 106, by = gy(115) + 1;
+  for (let y = 0; y < 10; y++){
+    if (rnd(81, y) < .75){ ctx.fillStyle = '#13635d'; ctx.fillRect(x0 + (y % 3 === 0 ? 1 : 0), by - 1 - y, 1, 1); }
+    if (rnd(82, y) < .6){ ctx.fillStyle = '#1fa69a'; ctx.fillRect(x0 + 16 - (y & 1), by - 1 - y, 1, 1); }
+  }
+  ctx.fillStyle = '#ff8fc8'; ctx.fillRect(x0 + 1, by - 6, 1, 1); ctx.fillRect(x0 + 16, by - 8, 1, 1); ctx.fillRect(x0, by - 3, 1, 1);
+}
+function drawVane(t){ // 28 years
+  const x = 106 + 11, by = gy(115) + 1, f = Math.sin(t * .4) > 0 ? 1 : -1;
+  ctx.fillStyle = '#9fbfba'; ctx.fillRect(x, by - 22, 1, 5);
+  ctx.fillRect(x - 2, by - 23, 5, 1); ctx.fillRect(x + 2 * f, by - 24, 1, 3);
+}
+const mist = Array.from({ length: 22 }, (_, i) => ({ x: rnd(91, i) * W, y: 6 + rnd(92, i) * 14, v: .03 + rnd(93, i) * .06, w: 2 + Math.floor(rnd(94, i) * 3) }));
+function drawMist(t){ // 30 years: pearl
+  for (const m of mist){
+    m.x += m.v; if (m.x > W + 4) m.x = -4;
+    const y = gy(Math.round(clamp(m.x, 0, W - 1))) - Math.round(m.y * .5) - 1;
+    ctx.globalAlpha = .1 + .1 * (Math.sin(t + m.x * .1) * .5 + .5); ctx.fillStyle = '#f3fffd';
+    ctx.fillRect(Math.round(m.x), y, m.w, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- particles ---------- */
+let petals = [], settled = [];
+const flies = Array.from({ length: 22 }, (_, i) => ({ hx: TX - 52 + rnd(31, i) * 104, hy: 110 + rnd(32, i) * 90, p: rnd(33, i) * TAU }));
+const snow = Array.from({ length: 64 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, v: .12 + Math.random() * .18, p: Math.random() * TAU }));
+
+function drawPetals(t, days, anniv){
+  if (days >= 365 && tips.length){
+    const rate = anniv ? .45 : .07;
+    if (Math.random() < rate && petals.length < 90){
+      const tp = tips[Math.floor(Math.random() * tips.length)];
+      const Yp = yearsOf(days), k = Math.random();
+      petals.push({ x: tp.x + (Math.random() - .5) * 8, y: tp.y + (Math.random() - .5) * 6, vy: .05, p: Math.random() * TAU,
+        c: Yp >= 50 ? (k < .5 ? '#ffcf6e' : '#fff3c4') : (Yp >= 35 && k < .3) ? '#ff7f6e' : (Yp >= 20 && k > .75) ? '#ffffff' : k < .3 ? '#ffd1e8' : '#ff8fc8' });
+    }
+  }
+  for (let i = petals.length - 1; i >= 0; i--){
+    const q = petals[i];
+    q.vy = Math.min(q.vy + .003, .32); q.y += q.vy; q.x += Math.sin(t * 1.6 + q.p) * .16 + .05;
+    const gyx = gy(Math.round(clamp(q.x, 0, W - 1)));
+    if (q.y >= gyx - 1){ settled.push({ x: Math.round(q.x), y: gyx - 1 + (Math.random() < .5 ? 1 : 0), c: q.c }); if (settled.length > 55) settled.shift(); petals.splice(i, 1); continue; }
+    ctx.fillStyle = q.c; ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1);
+  }
+  for (const s of settled){ ctx.fillStyle = s.c; ctx.fillRect(s.x, s.y, 1, 1); }
+}
+function drawFlies(t, days){
+  if (days < 730 || LIT < .05) return;
+  const n = Math.min(flies.length, Math.floor((days - 730) / 130) + 5);
+  for (let i = 0; i < n; i++){
+    const f = flies[i];
+    const x = Math.round(f.hx + Math.sin(t * .45 + f.p) * 9), y = Math.round(f.hy + Math.cos(t * .33 + f.p * 2) * 7);
+    const b = Math.sin(t * 2.1 + f.p * 3) * .5 + .5; if (b < .2) continue;
+    ctx.globalAlpha = b * .35 * LIT; ctx.fillStyle = '#7dffb8';
+    ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3);
+    ctx.globalAlpha = b * LIT; ctx.fillStyle = '#f6ffb0'; ctx.fillRect(x, y, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawSnow(t){
+  if (!winter) return;
+  for (const s of snow){
+    s.y += s.v; s.x += Math.sin(t * .9 + s.p) * .12;
+    if (s.y > H){ s.y = -2; s.x = Math.random() * W; }
+    ctx.globalAlpha = .55 + s.v * 2; ctx.fillStyle = '#e6fffb'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- HUD ---------- */
+const MS = [7,30,50,100,200,500,1000,1500,2000,2500,3000,4000,5000];
+for (let n = 1; n <= 60; n++) MS.push(YD(n));
+MS.sort((a, b) => a - b);
+const unlock = { 100:'bir salıncak beliriyor', [YD(1)]:'ilk çiçek + fener', [YD(2)]:'ateşböcekleri', 1000:'küçük bir yuva',
+  [YD(3)]:'kır çiçekleri', [YD(4)]:'ay ışıklı gölet', [YD(5)]:'uykulu bir kedi', [YD(6)]:'kutup ışığı',
+  [YD(7)]:'bir sokak lambası', [YD(8)]:'ışık zinciri', [YD(9)]:'9. fener', [YD(10)]:'dolunay',
+  [YD(11)]:'ikilik bir bank', [YD(12)]:'küçük bir çit', [YD(13)]:'bir baykuş', [YD(14)]:'son fener',
+  [YD(15)]:'kristal', [YD(20)]:'porselen', [YD(22)]:'sarmaşık', [YD(25)]:'gümüş', [YD(28)]:'bir rüzgârgülü',
+  [YD(30)]:'inci', [YD(35)]:'mercan', [YD(40)]:'yakut', [YD(45)]:'safir', [YD(50)]:'altın' };
+const LATE = [[11,'ikilik bir bank'],[12,'eve çit çekildi'],[13,'bir baykuş nöbette'],[15,'kristal yıllar'],[20,'porselen çiçekler'],
+  [22,'duvarlarda sarmaşık'],[25,'gümüş yıl dönümü'],[28,'rüzgâr nereden eserse'],[30,'inci yıllar'],[35,'mercan çiçekler'],
+  [40,'yakut fenerler'],[45,'safir gökyüzü'],[50,'altın bir ağaç']];
+function stageText(d){
+  if (d < 1) return 'yeni ekilmiş bir tohum';
+  if (d < 7) return 'bir şeyler filizleniyor';
+  if (d < 60) return 'ilk yapraklar';
+  if (d < 100) return 'küçük bir fidan';
+  if (d < 365) return 'güçlenerek büyüyor';
+  if (d < 730) return 'çiçek açtı';
+  if (d < 1000) return 'ateşböcekleri sizi buldu';
+  if (d < YD(3)) return 'altında küçük bir yuva';
+  if (d < YD(4)) return 'her yer kır çiçeği';
+  if (d < YD(5)) return 'ay ışığıyla dolu bir gölet';
+  if (d < YD(6)) return 'biri taşındı';
+  if (d < YD(7)) return 'gökyüzü sizin için dans ediyor';
+  if (d < YD(8)) return 'yolun ışığı yandı';
+  if (d < YD(10)) return 'minik ışıklarla süslendi';
+  let lab = 'dolunay gibi bir aşk';
+  for (const [y, l] of LATE) if (d >= YD(y)) lab = l;
+  return lab;
+}
+function nextText(d){
+  let m = MS.find(x => x > d);
+  if (!m) m = Math.ceil((d + 1) / 365) * 365;
+  const left = m - d;
+  const yIdx = [...Array(61).keys()].find(n => n > 0 && YD(n) === m);
+  const what = unlock[m] || (yIdx ? yIdx + '. yıl' + (yIdx <= 14 ? ' · +1 fener' : yIdx > 10 ? ' · +1 yıldız' : '') : '');
+  return 'sıradaki ✦ ' + m.toLocaleString('tr-TR') + ' gün' + (what ? ' · ' + what : '') + ' · ' + left + ' gün sonra';
+}
+const pad = n => String(n).padStart(2, '0');
+let lastHud = '';
+function hud(days, live){
+  const D = Math.max(0, Math.floor(days));
+  const rem = Math.max(0, days - D) * 86400;
+  const h = Math.floor(rem / 3600), m = Math.floor(rem % 3600 / 60), s = Math.floor(rem % 60);
+  const now = new Date();
+  const years = now.getFullYear() - start.getFullYear();
+  const anniv = live && D >= 365 && now.getMonth() === start.getMonth() && now.getDate() === start.getDate();
+  const mAnniv = live && !anniv && D >= 28 && now.getDate() === start.getDate();
+  const months = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth();
+  const st = anniv ? years + '. yıl dönümümüz kutlu olsun ♥' : mAnniv ? months + '. ay dönümümüz kutlu olsun ♥' : stageText(D);
+  const key = D + '|' + h + m + s + '|' + st;
+  if (key !== lastHud){
+    lastHud = key;
+    $('days').textContent = D.toLocaleString('tr-TR');
+    $('clock').textContent = pad(h) + ' SA ' + pad(m) + ' DK ' + pad(s) + ' SN';
+    $('stg').textContent = st;
+    $('next').textContent = nextText(D);
+  }
+  return anniv;
+}
+
+/* ---------- timelapse ---------- */
+let tl = null; // {t0, dur}
+const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const realDays = () => (Date.now() - start.getTime()) / 864e5;
+function replay(){ const rd = realDays(); tl = { t0: performance.now(), dur: clamp(3500 + Math.log(1 + rd) * 900, 3500, 9500) }; petals = []; settled = []; }
+
+/* ---------- loop ---------- */
+let frameN = 0;
+function frame(now){
+  const t = now / 1000;
+  let days, live = true;
+  if (tl){
+    const p = (now - tl.t0) / tl.dur;
+    if (p >= 1) tl = null; else { days = realDays() * ease(p); live = false; }
+  }
+  if (days === undefined) days = realDays();
+
+  updateEnv();
+  if (!live || frameN % 4 === 0) paintTree(t, days);
+  drawSkyAndLand();
+  const Yr = yearsOf(days);
+  if (days >= YD(10) && MK > .01){ ctx.globalAlpha = MK; drawFullMoon(); ctx.globalAlpha = 1; }
+  if (Yr >= 25) drawSilverRing(t);
+  drawStars(t); drawShoot();
+  if (Yr > 10) drawYearStars(t, Yr);
+  if (Yr >= 45) drawSapphire(t);
+  if (days >= YD(6)) drawAurora(t);
+  if (days >= YD(4)) drawPond(t);
+  drawGrass(t);
+  if (days >= YD(3)) drawFlowers(t, days);
+  if (days >= 1000) drawHouse(t);
+  if (days >= YD(5)) drawCat(t);
+  if (days >= YD(7)) drawLamp(t);
+  if (days >= YD(8)) drawLights(t);
+  if (Yr >= 11) drawBench();
+  if (Yr >= 12) drawFence();
+  if (Yr >= 15) drawCrystals(t);
+  if (Yr >= 22) drawVine();
+  if (Yr >= 28) drawVane(t);
+  ctx.drawImage(tc, 0, 0);
+  const anniv = hud(days, live);
+  drawPetals(t, days, anniv);
+  drawFlies(t, days);
+  if (Yr >= 30) drawMist(t);
+  ctx.drawImage(fg, 0, 0);
+  drawSnow(t);
+  bloom();
+  frameN++;
+  if (frameN === 2) { try { parent.postMessage('agac-ok', '*'); } catch(e){} } // yukleyiciye: ben calisiyorum
+  requestAnimationFrame(frame);
+}
+
+/* ---------- bloom: bright pixels → two blurred screen layers ---------- */
+function bloom(){
+  const src = ctx.getImageData(0, 0, W, H).data, dst = gImg.data, thr = 140 + (1 - DARK) * 115;
+  for (let i = 0; i < src.length; i += 4){
+    const lum = src[i] * .3 + src[i + 1] * .59 + src[i + 2] * .11;
+    if (lum > thr){ dst[i] = src[i]; dst[i + 1] = src[i + 1]; dst[i + 2] = src[i + 2]; dst[i + 3] = Math.min(255, (lum - thr) * 2.6); }
+    else dst[i + 3] = 0;
+  }
+  g1.putImageData(gImg, 0, 0); g2.putImageData(gImg, 0, 0);
+}
+
+/* ---------- UI ---------- */
+function setNames(){
+  const n = $('names'); n.textContent = '';
+  n.append(S.a, Object.assign(document.createElement('span'), { className:'h', textContent:'♥' }), S.b);
+}
+function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+function shareUrl(){
+  const q = new URLSearchParams({ a: S.a, b: S.b, d: S.d }); if (S.m) q.set('m', enc(S.m));
+  return location.href.split(/[?#]/)[0] + '?' + q.toString();
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch(_){} ta.remove(); return ok;
+  }
+}
+$('shareBtn').onclick = async () => {
+  if (sample){ $('setup').classList.remove('hide'); return; }
+  const url = shareUrl(), D = Math.floor(realDays());
+  if (navigator.share){ try { await navigator.share({ title:'ağacımız ♥', text: S.a + ' ♥ ' + S.b + ' · ' + D + ' gündür büyüyor', url }); return; } catch(e){ if (e.name === 'AbortError') return; } }
+  toast(await copy(url) ? 'LİNK KOPYALANDI ♥' : 'KOPYALANAMADI');
+};
+$('plantBtn').onclick = () => { $('err').textContent = ''; $('setup').classList.remove('hide'); };
+$('setupX').onclick = () => $('setup').classList.add('hide');
+$('noteBtn').onclick = () => {
+  $('letter').classList.remove('hide');
+  const p = $('polaroid'), im = $('phImg'); // polaroid her acilista yeniden "belirsin"
+  p.style.animation = 'none'; im.style.animation = 'none'; void p.offsetHeight; p.style.animation = ''; im.style.animation = '';
+};
+$('letterX').onclick = () => $('letter').classList.add('hide');
+$('letter').onclick = e => { if (e.target.id === 'letter') $('letter').classList.add('hide'); };
+$('days').onclick = replay;
+addEventListener('keydown', e => { if (e.key === 'r' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) replay(); });
+
+const today = new Date(); const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+$('nd').max = iso(today);
+$('goBtn').onclick = () => {
+  const a = $('na').value.trim(), b = $('nb').value.trim(), d = $('nd').value, m = $('nm').value.trim();
+  const sd = parseDate(d);
+  if (!a || !b) return $('err').textContent = 'iki ismi de yaz lütfen ♥';
+  if (!sd) return $('err').textContent = 'başladığı günü seç';
+  if (sd > today) return $('err').textContent = "o gün henüz gelmedi";
+  S = { a, b, d, m }; start = sd; seed = hashStr(a + '♥' + b + d); sample = false;
+  try { history.replaceState(null, '', shareUrl()); } catch(e){ /* blocked in previews/sandboxes; SEND still builds the link */ }
+  applyCouple();
+  toast('DİKİLDİ ♥ ŞİMDİ GÖNDER\'E DOKUN');
+};
+/* ---------- uzaktan ayar: GitHub'daki ayarlar.json ---------- */
+const audio = new Audio(); audio.loop = true; audio.preload = 'auto';
+let wantMusic = true, cfgNow = null, lastDay = '';
+try { cfgNow = JSON.parse(localStorage.getItem('agac_cfg') || 'null'); } catch(e){}
+function pick(cfg){
+  const full = iso(new Date()), md = full.slice(5), g = (cfg && cfg.gunler) || {};
+  const e = Object.assign({}, g[md], g[full]); // 'AA-GG' her yil, 'YYYY-AA-GG' sadece o gun
+  return { note: e.not || (cfg && cfg.varsayilanNot) || COUPLE.m || '',
+           song: e.sarki || (cfg && cfg.varsayilanSarki) || COUPLE.defaultSong || '',
+           name: e.sarkiAdi || (cfg && cfg.varsayilanSarkiAdi) || '',
+           photo: e.foto || '', cap: e.fotoYazi || '' };
+}
+function musicLabel(){ const b = $('musicBtn'); b.textContent = audio.paused ? '♪ KAPALI' : '♪ ÇALIYOR'; }
+function tryPlay(){ if (!wantMusic || !audio.dataset.u) return; audio.play().then(musicLabel).catch(musicLabel); }
+function setSong(url, name){
+  const b = $('musicBtn');
+  if (!url){ audio.pause(); audio.removeAttribute('src'); delete audio.dataset.u; b.classList.add('hide'); return; }
+  b.classList.remove('hide');
+  if (audio.dataset.u !== url){ audio.dataset.u = url; audio.src = url; audio.load(); if (name) toast('♪ ' + name); }
+  musicLabel(); tryPlay();
+}
+function applyRemote(){
+  if (sample) return;
+  lastDay = iso(new Date());
+  const r = pick(cfgNow);
+  const im = $('phImg'), po = $('polaroid');
+  if (r.photo){
+    if (im.dataset.u !== r.photo){ im.dataset.u = r.photo; im.src = r.photo; }
+    $('phCap').textContent = r.cap; po.classList.remove('hide');
+  } else { po.classList.add('hide'); im.removeAttribute('src'); delete im.dataset.u; }
+  if (r.note || r.photo){ $('noteBtn').classList.remove('hide'); $('noteText').textContent = r.note; $('noteFrom').textContent = r.note ? '— ' + S.a : ''; }
+  else $('noteBtn').classList.add('hide');
+  setSong(r.song, r.name);
+}
+async function fetchCfg(){
+  if (!COUPLE.configUrl || sample) return;
+  try {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+    const u = COUPLE.configUrl + (COUPLE.configUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+    const res = await fetch(u, { signal: ac.signal, cache: 'no-store' }); clearTimeout(to);
+    if (!res.ok) return;
+    const j = await res.json();
+    cfgNow = j; try { localStorage.setItem('agac_cfg', JSON.stringify(j)); } catch(e){}
+    applyRemote();
+  } catch(e){ /* internet yok ya da dosya bozuk: eski ayar kalir */ }
+}
+$('musicBtn').onclick = () => { if (audio.paused){ wantMusic = true; tryPlay(); } else { wantMusic = false; audio.pause(); } musicLabel(); };
+$('phImg').addEventListener('error', () => $('polaroid').classList.add('hide')); // foto yuklenmezse polaroid gizlenir
+audio.addEventListener('error', () => $('musicBtn').classList.add('hide'));
+addEventListener('pointerdown', () => { if (wantMusic && audio.dataset.u && audio.paused) tryPlay(); }, { once: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ audio.pause(); musicLabel(); }
+  else { fetchCfg(); tryPlay(); }
+});
+setInterval(() => { if (!sample && iso(new Date()) !== lastDay) applyRemote(); }, 60000);
+
+function applyCouple(){
+  setNames();
+  $('setup').classList.add('hide');
+  $('letter').classList.add('hide');
+  applyRemote();
+  fetchCfg();
+  replay();
+}
+
+/* ---------- bildirimler (Firebase / FCM) ---------- */
+async function setupPush(){
+  try {
+    const C = window.Capacitor || (window.parent && window.parent.Capacitor), PN = C && C.Plugins && C.Plugins.PushNotifications;
+    if (!PN) return;                                   // tarayicida calisirken atla
+    PN.addListener('pushNotificationReceived', n => toast('♥ ' + (n.body || n.title || '')));
+    let p = await PN.checkPermissions();
+    if ((p.receive === 'prompt' || p.receive === 'prompt-with-rationale') && !localStorage.getItem('agac_pushAsked')){
+      localStorage.setItem('agac_pushAsked', '1'); p = await PN.requestPermissions();
+    }
+    if (p.receive === 'granted') await PN.register();
+  } catch(e){}
+}
+
+/* ---------- boot ---------- */
+setNames();
+if (COUPLE.hideButtons){ $('plantBtn').classList.add('hide'); $('shareBtn').classList.add('hide'); }
+if (clean){ $('btns').classList.add('hide'); $('next').classList.add('hide'); }
+if (sample){ $('setup').classList.remove('hide'); }
+else applyCouple();
+if (!sample) setupPush();
+requestAnimationFrame(() => stage.classList.add('on'));
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
