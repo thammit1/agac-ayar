@@ -36,6 +36,7 @@
   .gun .names{color:#e9fffb}
   .gun .label{color:#e4fffa;text-shadow:0 0 1cqh rgba(0,20,26,.9),0 .2cqh 0 rgba(0,20,26,.7)}
   .gun .clock{color:#c9fff5;text-shadow:0 0 1cqh rgba(0,20,26,.9),0 .2cqh 0 rgba(0,20,26,.7)}
+  .gun .streak{color:#fff3fa}
   .gun .next{color:#cdf5ee;text-shadow:0 0 1cqh rgba(0,20,26,.9)}
   .gun .stg{text-shadow:0 0 1cqh rgba(0,20,26,.9),0 0 1.4cqh rgba(255,143,200,.45)}
   #shade{position:absolute;inset:0;pointer-events:none;z-index:3;
@@ -64,6 +65,7 @@
   button:active{transform:translateY(.25cqh)}
   button.pk{color:var(--pink);box-shadow:inset 0 0 0 .25cqh var(--pink),0 0 1.6cqh rgba(255,143,200,.25)}
   button.pk:hover{background:var(--pink);color:#1a0010}
+  .streak{font-family:'VT323',monospace;font-size:2.4cqh;letter-spacing:.12em;color:#ffc9e6;margin-top:1cqh;text-shadow:0 0 .8cqh rgba(0,20,26,1),0 .2cqh 0 rgba(0,20,26,.8),0 0 1.6cqh rgba(255,143,200,.4);min-height:2.6cqh}
   .hide{display:none!important}
 
   .panel{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;
@@ -123,12 +125,14 @@
     <div class="days" id="days" title="tekrar oynatmak için dokun">0</div>
     <div class="label">gündür birlikte</div>
     <div class="clock" id="clock">00 SA 00 DK 00 SN</div>
+    <div class="streak" id="streak"></div>
   </div>
 
   <div class="hud bottom">
     <div class="stg" id="stg">yeni ekilmiş bir tohum</div>
     <div class="next" id="next"></div>
     <div class="btns" id="btns">
+      <button id="waterBtn">◆ SULA</button>
       <button id="musicBtn" class="hide">♪ ŞARKI</button>
       <button id="noteBtn" class="hide">✉ NOT</button>
       <button id="shareBtn" class="pk">GÖNDER ♥</button>
@@ -921,6 +925,7 @@ function frame(now){
   const anniv = hud(days, live);
   drawPetals(t, days, anniv);
   drawFlies(t, days);
+  drawDrops(now);
   if (Yr >= 30) drawMist(t);
   ctx.drawImage(fg, 0, 0);
   drawSnow(t);
@@ -1095,13 +1100,131 @@ async function setupPush(){
   } catch(e){}
 }
 
+
+/* ---------- sulama + seri ---------- */
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function waterLoad(){ try { const a = JSON.parse(localStorage.getItem('agac_su') || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function waterSave(a){ try { localStorage.setItem('agac_su', JSON.stringify(a.slice(-400))); } catch(e){} }
+function streakInfo(){
+  const set = new Set(waterLoad()), today = new Date(); today.setHours(12, 0, 0, 0);
+  const doneToday = set.has(dkey(today));
+  const d = new Date(today); if (!doneToday) d.setDate(d.getDate() - 1);   // bugun sulanmadiysa dunden geriye say
+  let n = 0; while (set.has(dkey(d))){ n++; d.setDate(d.getDate() - 1); }
+  return { n, doneToday };
+}
+function streakText(){
+  const s = streakInfo();
+  if (s.doneToday) return '◆ ' + s.n + ' gündür sulanıyor';
+  if (s.n > 0) return '◇ seri ' + s.n + ' gün · bugün sula';
+  return '◇ bugün sulamadın';
+}
+function showStreak(){ $('streak').textContent = streakText(); }
+
+/* tatli yagmur bulutu: yukaridan gelir, agacin ustunde yagmur yagdirir, sonra suzulup gider */
+const CLOUD = (() => {                                   // 27x13 piksel bulut + yuz (bir kere cizilir)
+  const w = 27, h = 13, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const blobs = [[7, 8, 5], [13, 5, 6], [20, 8, 5], [13, 8, 5], [17, 6, 5], [9, 6, 4]];
+  const mask = [];
+  for (let yy = 0; yy < h; yy++){ mask[yy] = []; for (let xx = 0; xx < w; xx++){
+    let on = false; for (const [cx, cy, r] of blobs) if ((xx - cx) ** 2 + (yy - cy) ** 2 <= r * r + .5) on = true;
+    mask[yy][xx] = on && yy <= 11; } }
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++){
+    if (!mask[yy][xx]) continue;
+    const edge = !(mask[yy - 1] && mask[yy - 1][xx]) || !mask[yy][xx - 1] || !mask[yy][xx + 1];
+    x.fillStyle = yy >= 9 ? '#b9cfe6' : yy >= 7 ? '#dbe9f6' : '#f6fbff';
+    if (yy === 11) x.fillStyle = '#9db7d4';
+    x.fillRect(xx, yy, 1, 1);
+  }
+  x.fillStyle = '#34425f';                               // gozler (kapali, mutlu)
+  [[10, 7], [11, 6], [12, 7], [16, 7], [17, 6], [18, 7]].forEach(([a, b]) => x.fillRect(a, b, 1, 1));
+  x.fillStyle = '#34425f'; [[13, 9], [14, 10], [15, 9]].forEach(([a, b]) => x.fillRect(a, b, 1, 1));   // gulus
+  x.fillStyle = '#ff9fc8'; [[8, 9], [9, 9], [19, 9], [20, 9]].forEach(([a, b]) => x.fillRect(a, b, 1, 1));   // yanaklar
+  return c;
+})();
+let cloud = null, drops = [], splashes = [], sparks = [];
+const easeOut = u => 1 - Math.pow(1 - u, 3);
+function startCloud(rainMs){
+  if (cloud) return false;
+  const xs = tips.length ? tips.map(q => q.x) : [TX], ys = tips.length ? tips.map(q => q.y) : [TY - 30];
+  const minX = Math.min(...xs), maxX = Math.max(...xs), top = Math.min(...ys);
+  const sc = clamp(Math.round((maxX - minX) / 42 * 4) / 4, 1, 2.2);       // agac buyudukce bulut da buyur
+  const cx = clamp(Math.round((minX + maxX) / 2), Math.ceil(14 * sc), W - Math.ceil(14 * sc));
+  const cy = clamp(Math.round(top - Math.max(-2, 9 - (sc - 1) * 7) - 13 * sc), 72, 150);
+  cloud = { t0: performance.now(), rain: rainMs, cx, cy, sc, last: 0 };
+  return true;
+}
+function drawCloud(now){
+  if (!cloud) return;
+  const el = now - cloud.t0, IN = 1100, OUT = 1300, total = IN + cloud.rain + OUT;
+  if (el >= total){ cloud = null; return; }
+  let x = cloud.cx, y = cloud.cy, a = 1;
+  if (el < IN){ const u = easeOut(el / IN); x = cloud.cx - (1 - u) * 46; y = cloud.cy - (1 - u) * 70; a = Math.min(1, el / 400); }
+  else if (el > IN + cloud.rain){ const u = (el - IN - cloud.rain) / OUT; x = cloud.cx + u * u * 50; y = cloud.cy - u * u * 60; a = 1 - u * u; }
+  const bob = Math.sin(now / 380) * 1.2;
+  const raining = el >= IN * .7 && el <= IN + cloud.rain;
+  const sq = raining ? 1 + Math.sin(now / 90) * .035 : 1;       // yagarken hafifce titrer
+  const sc = cloud.sc, dw = Math.round(27 * sc * sq), dh = Math.round(13 * sc / sq);
+  ctx.globalAlpha = a * (1 - .1 * DARK);
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.filter = DARK > .05 ? 'brightness(' + (1 - .38 * DARK).toFixed(2) + ')' : 'none';
+  ctx.drawImage(CLOUD, Math.round(x - dw / 2), Math.round(y + bob), dw, dh);
+  ctx.restore(); ctx.globalAlpha = 1;
+  if (raining && now - cloud.last > 55){
+    cloud.last = now;
+    for (let k = 0, n = Math.round(2 * sc); k < n; k++){
+      const dx = Math.round(x + (Math.random() - .5) * 18 * sc);
+      drops.push({ x: clamp(dx, 1, W - 2), y: y + bob + dh - 1, vy: .35 + Math.random() * .3 });
+    }
+  }
+  if (el > IN + cloud.rain * .6 && tips.length && Math.random() < .5){        // yagmurdan sonra agacta minik parilti
+    const tp = tips[Math.floor(Math.random() * tips.length)];
+    sparks.push({ x: tp.x + Math.round((Math.random() - .5) * 6), y: tp.y + Math.round((Math.random() - .5) * 6), life: 22 });
+  }
+}
+function drawDrops(now){
+  drawCloud(now);
+  for (let i = drops.length - 1; i >= 0; i--){
+    const q = drops[i];
+    q.vy = Math.min(q.vy + .05, 1.7); q.y += q.vy;
+    const g = gy(Math.round(q.x));
+    if (q.y >= g - 1){
+      for (let k = 0; k < 4; k++) splashes.push({ x: q.x, y: g - 1, vx: (k - 1.5) * .35, vy: -.5 - Math.random() * .4, life: 9 });
+      drops.splice(i, 1); continue;
+    }
+    ctx.fillStyle = '#9fe8ff'; ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 2);
+    ctx.globalAlpha = .4; ctx.fillRect(Math.round(q.x), Math.round(q.y) - 2, 1, 1); ctx.globalAlpha = 1;
+  }
+  for (let i = splashes.length - 1; i >= 0; i--){
+    const q = splashes[i]; q.x += q.vx; q.y += q.vy; q.vy += .08; q.life--;
+    if (q.life <= 0){ splashes.splice(i, 1); continue; }
+    ctx.globalAlpha = q.life / 9; ctx.fillStyle = '#bff2ff'; ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); ctx.globalAlpha = 1;
+  }
+  for (let i = sparks.length - 1; i >= 0; i--){
+    const q = sparks[i]; q.life--;
+    if (q.life <= 0){ sparks.splice(i, 1); continue; }
+    const f = q.life / 22; ctx.globalAlpha = Math.sin(f * Math.PI);
+    ctx.fillStyle = '#fff7c2'; ctx.fillRect(q.x, q.y, 1, 1);
+    ctx.globalAlpha *= .5; ctx.fillRect(q.x - 1, q.y, 3, 1); ctx.fillRect(q.x, q.y - 1, 1, 3); ctx.globalAlpha = 1;
+  }
+}
+const MILESTONES = { 3: '3 gün üst üste ♥', 7: 'bir hafta! ♥', 14: 'iki hafta! ♥', 30: 'bir ay boyunca her gün ♥', 50: '50 gün!! ♥', 100: '100 gün üst üste ♥♥' };
+function water(){
+  if (cloud) return;                                      // bulut zaten yolda
+  const before = streakInfo();
+  if (before.doneToday){ startCloud(1500); toast('bugün zaten suladın ♥ yarın yine'); return; }
+  const a = waterLoad(); a.push(dkey(new Date())); waterSave(a);
+  const n = streakInfo().n;
+  startCloud(3200); showStreak();
+  toast(MILESTONES[n] || ('ağaç sulandı ♥ seri ' + n));
+}
+$('waterBtn').addEventListener('click', water);
+
 /* ---------- boot ---------- */
 setNames();
 if (COUPLE.hideButtons){ $('plantBtn').classList.add('hide'); $('shareBtn').classList.add('hide'); }
 if (clean){ $('btns').classList.add('hide'); $('next').classList.add('hide'); }
 if (sample){ $('setup').classList.remove('hide'); }
 else applyCouple();
-if (!sample) setupPush();
+if (!sample){ setupPush(); showStreak(); }
 requestAnimationFrame(() => stage.classList.add('on'));
 requestAnimationFrame(frame);
 })();
