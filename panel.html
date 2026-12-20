@@ -19,6 +19,8 @@
   main{max-width:640px;margin:0 auto;padding:18px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
   label{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
+  select{width:100%;background:#020808;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;outline:none}
+  select:focus{border-color:var(--teal)}
   input[type=text],input[type=password],input[type=date],input[type=url],textarea{width:100%;background:#020808;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;outline:none}
   input:focus,textarea:focus{border-color:var(--teal)}
   textarea{min-height:92px;resize:vertical}
@@ -102,7 +104,9 @@
         <div id="prev"><img id="prevImg" alt=""><div><div id="prevTxt" class="tag"></div><label class="chk" id="rmWrap" style="margin-top:6px"><input id="fRm" type="checkbox"> Fotoğrafı kaldır</label></div></div>
         <label for="fCap">Polaroid altyazısı</label>
         <input id="fCap" type="text" maxlength="40" placeholder="ilk tatilimiz, 2025">
-        <label for="fSong">Şarkı linki (isteğe bağlı, https ile)</label>
+        <label for="fPick">Şarkı (listeden seç)</label>
+        <select id="fPick"><option value="">— şarkı seçme —</option></select>
+        <label for="fSong">Ya da şarkı linki yapıştır</label>
         <input id="fSong" type="url" placeholder="https://…/sarki.mp3">
         <label for="fSongName">Şarkı adı</label>
         <input id="fSongName" type="text" maxlength="40" placeholder="bugünün şarkısı">
@@ -132,7 +136,12 @@
         <p class="hint" style="margin-top:0">O gün için özel kayıt yoksa bunlar görünür ve çalar.</p>
         <label for="dNote">Varsayılan not</label>
         <textarea id="dNote" maxlength="600"></textarea>
-        <label for="dSong">Varsayılan şarkı linki</label>
+        <label for="dRepo">Şarkı deposu (kullanıcı/depo)</label>
+        <input id="dRepo" type="text" autocomplete="off" autocapitalize="off" placeholder="thammit1/sarkilar">
+        <label class="chk"><input id="dRot" type="checkbox"> Özel şarkı olmayan günlerde bu depodaki şarkıları sırayla çal (her gün bir sonraki)</label>
+        <p class="hint" id="songInfo"></p>
+        <div class="btns" style="margin-top:6px"><button class="gh sm" id="songsBtn">Şarkı listesini yenile</button></div>
+        <label for="dSong">Varsayılan şarkı linki (sıralı çalma kapalıysa ya da liste boşsa)</label>
         <input id="dSong" type="url" placeholder="https://…/sarki1.mp3">
         <label for="dSongName">Şarkı adı</label>
         <input id="dSongName" type="text" maxlength="40">
@@ -203,7 +212,7 @@ async function enter(){
   const info = await gh('');                       // depo + anahtar dogru mu?
   defBranch = info.default_branch || 'main';
   $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('repoTag').textContent = owner + '/' + repo;
-  await loadCfg(); renderList(); fillDefaults(); loadRuns();
+  await loadCfg(); renderList(); fillDefaults(); loadRuns(); loadSongs();
 }
 $('loginBtn').onclick = async () => {
   const rp = $('lRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), tk = $('lTok').value.trim();
@@ -253,13 +262,44 @@ function showPrev(){
 function resetForm(){
   editingKey = null; curPhoto = ''; pendingFile = null; $('fFile').value = '';
   for (const id of ['fDate', 'fNote', 'fCap', 'fSong', 'fSongName']) $(id).value = '';
-  $('fYearly').checked = false; $('formTitle').textContent = 'Bir güne not ekle'; showPrev();
+  $('fYearly').checked = false; $('fPick').value = ''; $('formTitle').textContent = 'Bir güne not ekle'; showPrev();
 }
 $('clearBtn').onclick = resetForm;
 function entryTitle(k){
   if (/^\d{2}-\d{2}$/.test(k)) return 'Her yıl · ' + parseInt(k.slice(3), 10) + ' ' + AYLAR[parseInt(k.slice(0, 2), 10) - 1];
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k); return m ? parseInt(m[3], 10) + ' ' + AYLAR[parseInt(m[2], 10) - 1] + ' ' + m[1] : k;
 }
+const SONG_RE = /\.(mp3|m4a|aac|ogg|oga|wav|flac|opus)$/i;
+function fixSongUrl(u){
+  u = (u || '').trim();
+  const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/[^/]+\/([^?#]+)/i.exec(u) || /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/(?:refs\/heads\/)?[^/]+\/([^?#]+)/i.exec(u);
+  if (!m) return u;
+  return 'https://' + m[1].toLowerCase() + '.github.io/' + (m[2].toLowerCase() === m[1].toLowerCase() + '.github.io' ? '' : m[2] + '/') + m[3];
+}
+const prettySong = f => { try { f = decodeURIComponent(f); } catch(e){} return f.replace(SONG_RE, '').replace(/[-_]+/g, ' ').trim(); };
+let songs = [];
+async function loadSongs(){
+  const rp = ($('dRepo').value.trim() || (cfg.sarkiDeposu || '') || (owner + '/sarkilar')).replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+  const info = $('songInfo'); info.textContent = 'Şarkılar aranıyor…';
+  try {
+    if (!/^[\w.-]+\/[\w.-]+$/.test(rp)) throw new Error('depo adı');
+    const r = await fetch('https://api.github.com/repos/' + rp + '/contents', { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json(), [o, n] = rp.split('/'), base = 'https://' + o.toLowerCase() + '.github.io/' + (n.toLowerCase() === o.toLowerCase() + '.github.io' ? '' : n + '/');
+    songs = j.filter(x => x.type === 'file' && SONG_RE.test(x.name)).sort((a, b) => a.name.localeCompare(b.name)).map(x => ({ u: base + encodeURIComponent(x.name), n: prettySong(x.name) }));
+    info.textContent = songs.length ? songs.length + ' şarkı bulundu (' + rp + ').' : 'Depoda henüz mp3/m4a dosyası yok (' + rp + ').';
+  } catch(e){ songs = []; info.textContent = 'Şarkı deposu okunamadı. Adı doğru mu, depo herkese açık (Public) mı? (' + rp + ')'; }
+  const sel = $('fPick'), keep = sel.value; sel.textContent = '';
+  sel.append(new Option('— şarkı seçme —', ''));
+  for (const x of songs) sel.append(new Option(x.n, x.u));
+  if (keep && songs.some(x => x.u === keep)) sel.value = keep;
+}
+$('fPick').onchange = () => {
+  const v = $('fPick').value, x = songs.find(y => y.u === v);
+  $('fSong').value = v; $('fSongName').value = x ? x.n : '';
+};
+for (const id of ['fSong', 'dSong']) $(id).onchange = () => { const f = fixSongUrl($(id).value); if (f !== $(id).value.trim()){ $(id).value = f; toast('Link düzeltildi ♥'); } if (id === 'fSong') $('fPick').value = songs.some(y => y.u === f) ? f : ''; };
+$('songsBtn').onclick = loadSongs;
 function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderList(){
   const box = $('list'); box.textContent = '';
@@ -281,7 +321,7 @@ function renderList(){
 function editEntry(k){
   const e = cfg.gunler[k] || {}; resetForm(); editingKey = k;
   const yr = /^\d{2}-\d{2}$/.test(k); $('fYearly').checked = yr; $('fDate').value = yr ? (new Date().getFullYear() + '-' + k) : k;
-  $('fNote').value = e.not || ''; $('fCap').value = e.fotoYazi || ''; $('fSong').value = e.sarki || ''; $('fSongName').value = e.sarkiAdi || '';
+  $('fNote').value = e.not || ''; $('fCap').value = e.fotoYazi || ''; $('fSong').value = e.sarki || ''; $('fSongName').value = e.sarkiAdi || ''; $('fPick').value = songs.some(y => y.u === e.sarki) ? e.sarki : '';
   curPhoto = e.foto || ''; $('formTitle').textContent = 'Düzenle · ' + entryTitle(k); showPrev(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 async function delEntry(k){
@@ -290,7 +330,7 @@ async function delEntry(k){
 }
 $('saveBtn').onclick = async () => {
   const date = $('fDate').value; if (!date) return toast('Önce günü seç', true);
-  const key = $('fYearly').checked ? date.slice(5) : date, e = {}, not = $('fNote').value.trim(), song = $('fSong').value.trim();
+  const key = $('fYearly').checked ? date.slice(5) : date, e = {}, not = $('fNote').value.trim(), song = fixSongUrl($('fSong').value);
   if (song && !/^https:\/\//i.test(song)) return toast('Şarkı linki https:// ile başlamalı', true);
   busy($('saveBtn'), true);
   try {
@@ -307,14 +347,15 @@ $('saveBtn').onclick = async () => {
 };
 
 /* ---------- varsayilanlar ---------- */
-function fillDefaults(){ $('dNote').value = cfg.varsayilanNot || ''; $('dSong').value = cfg.varsayilanSarki || ''; $('dSongName').value = cfg.varsayilanSarkiAdi || ''; }
+function fillDefaults(){ $('dRepo').value = cfg.sarkiDeposu || (owner + '/sarkilar'); $('dRot').checked = !!cfg.sarkiSirali; $('dNote').value = cfg.varsayilanNot || ''; $('dSong').value = cfg.varsayilanSarki || ''; $('dSongName').value = cfg.varsayilanSarkiAdi || ''; }
 $('defBtn').onclick = async () => {
-  const note = $('dNote').value.trim(), song = $('dSong').value.trim(), sn = $('dSongName').value.trim();
+  const note = $('dNote').value.trim(), song = fixSongUrl($('dSong').value), sn = $('dSongName').value.trim(), srepo = $('dRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), rot = $('dRot').checked;
+  if (srepo && !/^[\w.-]+\/[\w.-]+$/.test(srepo)) return toast('Şarkı deposu kullanici/depo biçiminde olmalı', true);
   if (song && !/^https:\/\//i.test(song)) return toast('Şarkı linki https:// ile başlamalı', true);
   busy($('defBtn'), true);
   try {
-    await updateCfg(c => { for (const [k, v] of [['varsayilanNot', note], ['varsayilanSarki', song], ['varsayilanSarkiAdi', sn]]){ if (v) c[k] = v; else delete c[k]; } }, 'panel: varsayilanlar');
-    toast('Kaydedildi ♥');
+    await updateCfg(c => { for (const [k, v] of [['varsayilanNot', note], ['varsayilanSarki', song], ['varsayilanSarkiAdi', sn], ['sarkiDeposu', srepo]]){ if (v) c[k] = v; else delete c[k]; } if (rot) c.sarkiSirali = true; else delete c.sarkiSirali; }, 'panel: varsayilanlar');
+    toast('Kaydedildi ♥'); loadSongs();
   } catch(e){ toast(friendly(e), true); }
   busy($('defBtn'), false);
 };
