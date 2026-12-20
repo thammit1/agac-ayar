@@ -195,11 +195,11 @@ const P = new URLSearchParams(location.search);
 const parseDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return null; const d = new Date(+m[1], +m[2]-1, +m[3]); return isNaN(d) ? null : d; };
 /* ====== BURAYI DEGISTIR / EDIT HERE ====== */
 const COUPLE = {
-  a: 'eymen',          // senin adin (max 14 karakter)
-  b: 'elif',          // onun adi (max 14 karakter)
-  d: '2026-09-11',     // baslangic tarihi: YYYY-AA-GG
-  m: 'hayatımın anlamı seni çok seviyorum bu ağacı birlikte büyütelim ♥',  // gizli not (bos birakirsan NOTE butonu cikmaz)
-  configUrl: 'https://thammit1.github.io/agac-ayar/ayarlar.json',      // GitHub'daki ayarlar.json linki (https://KULLANICI.github.io/agac-ayar/ayarlar.json)
+  a: 'isim1',          // senin adin (max 14 karakter)
+  b: 'isim2',          // onun adi (max 14 karakter)
+  d: '2024-01-01',     // baslangic tarihi: YYYY-AA-GG
+  m: 'Buraya gizli notunu yaz ♥',  // gizli not (bos birakirsan NOTE butonu cikmaz)
+  configUrl: '',      // GitHub'daki ayarlar.json linki (https://KULLANICI.github.io/agac-ayar/ayarlar.json)
   defaultSong: '',    // internet yokken/ayar gelmezse calacak sarki linki (bos olabilir)
   hideButtons: true   // true: PLANT OURS ve SEND gizli (hediye) | false: orijinaldeki gibi hepsi gorunur
 };
@@ -992,13 +992,41 @@ $('goBtn').onclick = () => {
 const audio = new Audio(); audio.loop = true; audio.preload = 'auto';
 let wantMusic = true, cfgNow = null, lastDay = '';
 try { cfgNow = JSON.parse(localStorage.getItem('agac_cfg') || 'null'); } catch(e){}
+const SONG_RE = /\.(mp3|m4a|aac|ogg|oga|wav|flac|opus)$/i;
+function fixSongUrl(u){ // github.com/.../blob/... ya da raw linkini github.io linkine cevirir
+  u = (u || '').trim();
+  const m = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/[^/]+\/([^?#]+)/i.exec(u) || /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/(?:refs\/heads\/)?[^/]+\/([^?#]+)/i.exec(u);
+  if (!m) return u;
+  return 'https://' + m[1].toLowerCase() + '.github.io/' + (m[2].toLowerCase() === m[1].toLowerCase() + '.github.io' ? '' : m[2] + '/') + m[3];
+}
+const prettySong = f => { try { f = decodeURIComponent(f); } catch(e){} return f.replace(SONG_RE, '').replace(/[-_]+/g, ' ').trim(); };
+let SONGS = [];
+try { const c = JSON.parse(localStorage.getItem('agac_songs') || 'null'); if (c && Array.isArray(c.list)) SONGS = c.list; } catch(e){}
+async function fetchSongs(){ // sarki deposundaki sarkilari bulur (herkese acik depo)
+  const repo = cfgNow && cfgNow.sarkiSirali && cfgNow.sarkiDeposu;
+  if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
+  let c = null; try { c = JSON.parse(localStorage.getItem('agac_songs') || 'null'); } catch(e){}
+  if (c && c.repo === repo && Array.isArray(c.list) && Date.now() - c.ts < 3600e3){ SONGS = c.list; return; }
+  try {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch('https://api.github.com/repos/' + repo + '/contents', { signal: ac.signal, headers: { Accept: 'application/vnd.github+json' } }); clearTimeout(to);
+    if (!r.ok) return;
+    const j = await r.json(), [o, rp] = repo.split('/'), base = 'https://' + o.toLowerCase() + '.github.io/' + (rp.toLowerCase() === o.toLowerCase() + '.github.io' ? '' : rp + '/');
+    SONGS = j.filter(x => x.type === 'file' && SONG_RE.test(x.name)).sort((a, b) => a.name.localeCompare(b.name)).map(x => ({ u: base + encodeURIComponent(x.name), n: prettySong(x.name) }));
+    try { localStorage.setItem('agac_songs', JSON.stringify({ repo, ts: Date.now(), list: SONGS })); } catch(e){}
+    applyRemote();
+  } catch(e){ /* internet yok: eski liste kalir */ }
+}
 function pick(cfg){
-  const full = iso(new Date()), md = full.slice(5), g = (cfg && cfg.gunler) || {};
+  const dd = new Date(), full = iso(dd), md = full.slice(5), g = (cfg && cfg.gunler) || {};
   const e = Object.assign({}, g[md], g[full]); // 'AA-GG' her yil, 'YYYY-AA-GG' sadece o gun
+  let song = e.sarki || '', name = e.sarkiAdi || '';
+  if (!song && cfg && cfg.sarkiSirali && SONGS.length){ // ozel sarki yoksa: depodaki sarkilar sirayla, her gun bir sonraki
+    const i = Math.floor(Date.UTC(dd.getFullYear(), dd.getMonth(), dd.getDate()) / 864e5) % SONGS.length; song = SONGS[i].u; name = SONGS[i].n;
+  }
+  if (!song){ song = (cfg && cfg.varsayilanSarki) || COUPLE.defaultSong || ''; name = (cfg && cfg.varsayilanSarkiAdi) || ''; }
   return { note: e.not || (cfg && cfg.varsayilanNot) || COUPLE.m || '',
-           song: e.sarki || (cfg && cfg.varsayilanSarki) || COUPLE.defaultSong || '',
-           name: e.sarkiAdi || (cfg && cfg.varsayilanSarkiAdi) || '',
-           photo: e.foto || '', cap: e.fotoYazi || '' };
+           song: fixSongUrl(song), name, photo: e.foto || '', cap: e.fotoYazi || '' };
 }
 function musicLabel(){ const b = $('musicBtn'); b.textContent = audio.paused ? '♪ KAPALI' : '♪ ÇALIYOR'; }
 function tryPlay(){ if (!wantMusic || !audio.dataset.u) return; audio.play().then(musicLabel).catch(musicLabel); }
@@ -1031,7 +1059,7 @@ async function fetchCfg(){
     if (!res.ok) return;
     const j = await res.json();
     cfgNow = j; try { localStorage.setItem('agac_cfg', JSON.stringify(j)); } catch(e){}
-    applyRemote();
+    applyRemote(); fetchSongs();
   } catch(e){ /* internet yok ya da dosya bozuk: eski ayar kalir */ }
 }
 $('musicBtn').onclick = () => { if (audio.paused){ wantMusic = true; tryPlay(); } else { wantMusic = false; audio.pause(); } musicLabel(); };
@@ -1049,7 +1077,7 @@ function applyCouple(){
   $('setup').classList.add('hide');
   $('letter').classList.add('hide');
   applyRemote();
-  fetchCfg();
+  fetchCfg(); fetchSongs();
   replay();
 }
 
